@@ -1,0 +1,47 @@
+{
+ "class": "tree",
+ "title": { "ko": "소스 분석 — 트리 빌더와 TreeSink 읽기" },
+ "intro": { "ko": "<p>html5ever 0.40.1 의 <code>src/tree_builder/</code>, <code>TreeSink</code> 트레이트(markup5ever), 그리고 Servo 의 <code>TreeSink</code> 구현을 읽는다. 질문: 삽입 모드는 어떻게 코드가 되는가, 토큰 하나가 여러 모드를 거치는 <em>다시 처리</em>는 어떻게 구현되어 있는가, 파서는 DOM 을 어떻게 모른 채 DOM 을 만드는가.</p>" },
+ "reading": [
+  {
+   "title": { "ko": "TreeSink: 파서가 DOM 에게 요구하는 것의 목록" },
+   "text": { "ko": "<p><code>TreeSink</code> 는 파서가 나무를 만들기 위해 부르는 메서드들의 목록이다. 노드의 참조 타입 <code>Handle</code> 도 연관 타입이라 파서는 그것이 포인터인지 GC 루트인지 모른다. 문서의 주석이 뜻하는 바가 그것이다: 하나의 파서로 여러 DOM 구현을 쓸 수 있다. Servo 의 <code>Sink</code> 와 rcdom 이 이 트레이트를 구현하고, 장난감의 <code>Dom</code> 은 같은 이름의 트레이트를 자기 쪽에 따로 두어 구현한다.</p>" },
+   "file": "markup5ever/interface/tree_builder.rs",
+   "lines": "129-158",
+   "symbols": ["TreeSink"],
+   "open": true
+  },
+  {
+   "title": { "ko": "rules.rs 의 step: 모드 하나가 match 가지 하나" },
+   "text": { "ko": "<p>토크나이저의 <code>step</code> 과 같은 모양이다: <code>match mode</code> 로 삽입 모드를 고르고, 그 안에서 <code>match token</code> 으로 토큰을 가른다. Initial 모드의 첫 경우를 보면 DOCTYPE 앞의 공백을 어떻게 다루는지(글자 토큰을 쪼개어 <code>SplitWhitespace</code>) 가 나온다. 스펙의 <em>in body</em> 절은 이 match 의 <code>InsertionMode::InBody</code> 가지 하나(414–1006줄)이고, 표 관련 모드들도 각자 가지다.</p>" },
+   "file": "html5ever/src/tree_builder/rules.rs",
+   "lines": "95-114",
+   "symbols": ["step"],
+   "open": true
+  },
+  {
+   "title": { "ko": "process_to_completion: 다시 처리의 반복문" },
+   "text": { "ko": "<p>스펙의 <em>reprocess the token</em> 이 코드에서는 이 <code>loop</code> 다. 각 회전에서 모드를 다시 읽어(<code>self.mode.get()</code>) <code>step</code> 에 넣고, 결과가 끝이 아니면 같은 토큰을 한 번 더 돈다. 외국 요소(SVG·MathML)인지 먼저 가르는 것도 이곳이다. 셀프클로징 플래그를 규칙이 인정했는지도 여기서 검사해 오류로 적는다. 장난감의 <code>process_to_completion</code> 이 <code>Step::Reprocess</code> 로 같은 일을 한다.</p>" },
+   "file": "html5ever/src/tree_builder/mod.rs",
+   "lines": "332-372",
+   "symbols": ["process_to_completion", "step", "step_foreign"],
+   "open": true
+  },
+  {
+   "title": { "ko": "adoption_agency: 겹친 서식 요소를 바로잡기(바깥 회전은 여덟 번까지)" },
+   "text": { "ko": "<p>HTML 파싱에서 가장 유명한 알고리즘이다. <code>&lt;b&gt;1&lt;i&gt;2&lt;/b&gt;3&lt;/i&gt;</code> 같은 입력에서 <code>&lt;/b&gt;</code> 가 현재 열린 요소가 아니면, 두 요소 사이에 있는 노드들을 부모에게서 떼어 내어(입양) 나무를 다시 잇는다. 스펙이 단계 번호를 붙여 둔 그대로 함수 하나로 되어 있다. 서식 요소 목록이 무한히 자라나는 것을 막는 Noah's Ark 절(같은 서식 요소가 셋이면 가장 앞의 것을 지우는 일)은 이 함수가 아니라 같은 파일의 <code>create_formatting_element_for</code> 에 있다.</p>" },
+   "file": "html5ever/src/tree_builder/mod.rs",
+   "lines": "713-777",
+   "symbols": ["adoption_agency"],
+   "open": false
+  },
+  {
+   "title": { "ko": "Servo 의 create_element: 토큰이 살아 있는 DOM 객체가 되는 곳" },
+   "text": { "ko": "<p>파서가 <code>create_element</code> 를 부르면 Servo 는 이름·속성·플래그로 <code>Element</code> 노드를 만든다. 속성 값은 <code>DOMString</code> 으로 바뀌고, <code>ElementFlags</code> 의 <code>template</code> 으로 문서 파싱인지 조각 파싱인지(<code>ParsingAlgorithm</code>)를 정한다. 노드는 여기서 만들어지고 트리에 붙는 것은 그다음의 <code>append</code> 다 — 슬라이드 8장(DOM 객체 모델)과 10장(접합부)이 여기서 만난다.</p>" },
+   "file": "servo/components/script/dom/servoparser/mod.rs",
+   "lines": "1911-1940",
+   "symbols": ["create_element"],
+   "open": true
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "class": "tree",
+ "title": "트리 빌딩과 DOM",
+ "summary": "토큰에서 DOM 트리를 만드는 삽입 모드 상태 기계를 돌려 보고, html5ever 트리 빌더와 Servo 의 TreeSink 구현을 읽는다. (슬라이드 12장, 10장, 8장)",
+ "examples": [
+  {
+   "name": "tree_dump",
+   "source": "toybrowser/src/html/tree_builder.rs",
+   "guestPath": "home/student/toybrowser/src/html/tree_builder.rs",
+   "dir": "toybrowser",
+   "also": ["toybrowser/src/dom.rs", "pages/02-tree.html"],
+   "summary": "끝 태그를 빠뜨린 HTML 이 어떤 나무가 되는지 본다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- tree ../pages/02-tree.html --nows", "note": "li·td·tr 의 끝 태그가 없어도 나무가 맞다. 겹친 b/i 와 표 안의 글자(foster parenting)도 스펙대로 고쳐진다." },
+    { "cmd": "cargo run --quiet -- tree ../pages/02-tree.html --nows | tail -7", "note": "노드 수, 쿼크 모드, 파서가 적은 오류들의 이름" }
+   ],
+   "expect": ["-- 97 nodes", "quirks mode NoQuirks", "unexpected-characters-in-table"],
+   "notes": "parse error 는 출력용 기록일 뿐, 파서는 멈추지 않고 복구 규칙대로 나무를 만든다."
+  },
+  {
+   "name": "tree_trace",
+   "source": "toybrowser/src/html/tree_builder.rs",
+   "guestPath": "home/student/toybrowser/src/html/tree_builder.rs",
+   "dir": "toybrowser",
+   "also": ["pages/02-tree.html"],
+   "summary": "삽입 모드가 바뀌는 순간을 찍는다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- tree ../pages/02-tree.html --trace 24 --nows | sed -n '/tree builder trace/,$p'", "note": "BeforeHtml → BeforeHead → InHead → Text(title) → … 각 줄이 토큰 하나다." }
+   ],
+   "expect": ["[InHead]", "[Text]"],
+   "notes": "숫자를 120 으로 올려 &lt;li&gt; 가 어떻게 앞의 li 를 닫는지, 표 안의 글자가 어디로 옮겨지는지 보라."
+  },
+  {
+   "name": "tree_charref",
+   "source": "toybrowser/src/html/charref.rs",
+   "guestPath": "home/student/toybrowser/src/html/charref.rs",
+   "dir": "toybrowser",
+   "also": ["pages/03-charref.html"],
+   "summary": "문자 참조가 글자로 바뀌어 들어가는지 확인한다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- tree ../pages/03-charref.html --nows | grep -n '&quot;\\|안녕\\|그는' | head", "note": "속성 값 안의 &amp;quot; 는 글자로 바뀔 뿐 값을 끝내지 않는다." },
+    { "cmd": "cargo run --quiet -- tree ../pages/03-charref.html --nows | tail -3", "note": "세미콜론이 없는 참조 두 개는 오류로 기록되지만 복구된다." }
+   ],
+   "expect": ["missing-semicolon-after-character-reference", "-- 123 nodes"],
+   "notes": "문자 참조는 html5ever 에서 토크나이저 안의 작은 하위 토크나이저(char_ref) 다."
+  }
+ ]
+}

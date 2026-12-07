@@ -1,0 +1,34 @@
+{
+ "class": "css",
+ "title": "CSS 파싱",
+ "summary": "CSS 를 토큰으로 가르고 규칙으로 조립한다. cssparser 의 토크나이저·파서와 Stylo 의 규칙 파서를 읽는다. (슬라이드 14장)",
+ "examples": [
+  {
+   "name": "css_tokens",
+   "source": "toybrowser/src/css/tokenizer.rs",
+   "guestPath": "home/student/toybrowser/src/css/tokenizer.rs",
+   "dir": "toybrowser",
+   "also": ["pages/04-style.css"],
+   "summary": "04-style.css 의 토큰과 줄 번호를 찍는다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- csstokens ../pages/04-style.css | head -14", "note": "첫 줄의 주석은 토큰이 되지 않는다. 식별자는 소문자로 바꾸지 않은 채 온다." },
+    { "cmd": "cargo run --quiet -- csstokens ../pages/04-style.css | grep -E 'function|dimension|percentage|at-keyword'", "note": "rgb( 는 함수 토큰, 16px 는 숫자+단위의 차원 토큰, @media 는 at-keyword 다." }
+   ],
+   "expect": ["function rgb(", "dimension 16px", "percentage 120%", "at-keyword @media"],
+   "notes": "cssparser 의 Token 열거형과 이름을 맞춰 두었다: Ident·Function·AtKeyword·Hash·Dimension·Percentage…"
+  },
+  {
+   "name": "css_rules",
+   "source": "toybrowser/src/css/stylesheet.rs",
+   "guestPath": "home/student/toybrowser/src/css/stylesheet.rs",
+   "dir": "toybrowser",
+   "also": ["toybrowser/src/style/selector.rs", "pages/04-style.css"],
+   "summary": "규칙으로 조립하고, 못 쓰는 것만 버린다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- css ../pages/04-style.css", "note": "6개 규칙. @media 는 통째로 건너뛰고, a:hover 의 선택자는 가상 클래스라 버려진다. border·line-height 처럼 모르는 프로퍼티는 선언만 무시된다." }
+   ],
+   "expect": ["-- 6 rules, 1 parse errors, 1 at-rules skipped", "invalid-selector (unsupported-token (colon))"],
+   "notes": "CSS 의 오류 복구: 하나가 틀려도 시트 전체가 죽지 않는다. 마지막 규칙의 !important 도 보라."
+  }
+ ]
+}

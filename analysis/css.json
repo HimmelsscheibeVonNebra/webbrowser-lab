@@ -1,0 +1,47 @@
+{
+ "class": "css",
+ "title": { "ko": "소스 분석 — cssparser 토크나이저·파서와 Stylo 규칙 파서" },
+ "intro": { "ko": "<p>cssparser 0.38(Servo 가 빌드하는 crates.io 판)의 <code>src/tokenizer.rs</code>, <code>src/parser.rs</code>, <code>src/rules_and_declarations.rs</code> 와 Stylo 의 <code>style/stylesheets/rule_parser.rs</code> 를 읽는다. 질문: 토큰을 만드는 쪽과 규칙의 의미를 아는 쪽은 어떻게 나뉘어 있는가, CSS 의 오류 복구는 어디에서 나오는가.</p>" },
+ "reading": [
+  {
+   "title": { "ko": "Token: CSS Syntax 3 의 토큰 목록" },
+   "text": { "ko": "<p>변형마다 스펙의 토큰 다이어그램으로 연결되는 주석이 붙어 있다. 수명 <code>'a</code> 로 입력 문자열을 빌려 읽는다(<code>CowRcStr&lt;'a&gt;</code>) — 토큰화 단계에서 문자열을 새로 만들지 않는다. 장난감의 <code>Token</code> 은 이 목록에서 Ident·Function·AtKeyword·Hash·String·Delim·Number·Percentage·Dimension·구두점만 남긴 것이다. 함수 토큰의 값에 여는 괄호가 들어 있지 않다는 주석도 보라.</p>" },
+   "file": "cssparser/src/tokenizer.rs",
+   "lines": "21-50",
+   "symbols": ["Token"],
+   "open": true
+  },
+  {
+   "title": { "ko": "Parser::next: 공백을 건너뛰는 것과 건너뛰지 않는 것" },
+   "text": { "ko": "<p>세 개의 <code>next</code> 가 겹겹이 쌓여 있다. <code>next_including_whitespace_and_comments</code> 가 토크나이저에서 실제로 토큰을 가져오고, 그 위에서 주석을 건너뛰고(<code>next_including_whitespace</code>), 다시 공백을 건너뛴 것이 <code>next</code> 다. 선택자처럼 공백이 결합자로 뜻을 갖는 문맥에서는 가장 아래쪽 함수를 쓴다. 또 하나 눈여겨볼 것은 <code>at_start_of</code> 다 — 함수·괄호·대괄호의 내용을 읽다가 멈추면, 다음에 그 블록의 끝까지 자동으로 건너뛴다. 선언 하나가 실패해도 다음 선언이 살아 남는 이유의 절반이 여기 있다.</p>" },
+   "file": "cssparser/src/parser.rs",
+   "lines": "574-612",
+   "symbols": ["next", "next_including_whitespace_and_comments"],
+   "open": true
+  },
+  {
+   "title": { "ko": "DeclarationParser: 선언의 의미를 아는 쪽이 구현할 트레이트" },
+   "text": { "ko": "<p>cssparser 는 <code>이름: 값</code> 의 문법만 알고 그것이 올바른 프로퍼티인지는 모른다. <code>parse_value</code> 에서 <code>Err</code> 를 돌려주면 그 선언 전체가 무효가 된다. 이름 비교는 ASCII 범위에서 대소문자를 가리지 말라는 주석이 규칙이다. Stylo 의 수많은 프로퍼티 파서가 이 한 메서드 뒤에 붙는다.</p>" },
+   "file": "cssparser/src/rules_and_declarations.rs",
+   "lines": "25-45",
+   "symbols": ["DeclarationParser", "AtRuleParser", "QualifiedRuleParser"],
+   "open": true
+  },
+  {
+   "title": { "ko": "parse_one_rule: @규칙과 자격 있는 규칙을 가르는 곳" },
+   "text": { "ko": "<p>규칙 하나를 읽는 입구다. 다음 바이트가 <code>@</code> 인지 먼저 보고(아직 소비하지 않는다), 그렇으면 <code>AtRuleParser</code> 의 <code>parse_prelude</code> 로, 아니면 <code>QualifiedRuleParser</code> 의 <code>parse_prelude</code> 로 보낸다. 장난감의 <code>parse_stylesheet</code> 도 <code>AtKeyword</code> 토큰인지로 같은 갈림길을 만든다.</p>" },
+   "file": "cssparser/src/rules_and_declarations.rs",
+   "lines": "450-466",
+   "symbols": ["parse_one_rule"],
+   "open": false
+  },
+  {
+   "title": { "ko": "Stylo: TopLevelRuleParser 의 @규칙 전처리" },
+   "text": { "ko": "<p>Stylo 의 최상위 규칙 파서다. <code>@charset</code> 은 cssparser 가 이미 처리했으므로 남아 있으면 잘못된 것이고, 그 밖의 이름으로 <code>@import</code>·<code>@media</code>·<code>@namespace</code> … 를 가른다. 반환형이 <code>Result&lt;AtRulePrelude, ParseError&gt;</code> 인 이유는 전처리만 읽고 본문은 <code>AtRuleBodyParser</code> 에게 넘기기 위해서다. 실습의 <code>@media (min-width: 600px)</code> 가 이 함수를 거쳐 중첩 규칙 파서로 들어간다.</p>" },
+   "file": "stylo/style/stylesheets/rule_parser.rs",
+   "lines": "376-392",
+   "symbols": ["parse_prelude"],
+   "open": true
+  }
+ ]
+}

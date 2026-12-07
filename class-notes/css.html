@@ -1,0 +1,40 @@
+<h2>CSS 파싱: 글자 → 토큰 → 규칙</h2>
+<p>CSS 는 세 층으로 읽는다. <strong>토큰화</strong>(CSS Syntax 3)는 글자를 토큰으로 가르고, <strong>구문 분석</strong>은 토큰을
+"자격 있는 규칙"과 "선언"으로 조립하고, <strong>의미 분석</strong>(프로퍼티 값 파서)은 <code>1px solid red</code> 가
+<code>border</code> 의 올바른 값인지 결정한다. Servo 는 첫 두 층을 <strong>cssparser</strong> 크레이트에 맡기고 세 번째 층을
+<strong>Stylo</strong> 에서 코드 생성으로 만든다.</p>
+
+<h3>토큰화는 CSS 마다 같다</h3>
+<p>CSS 의 토큰 목록은 언어와 무관하게 스펙이 정한다: 식별자·함수·at-keyword·해시·문자열·숫자·백분율·차원, 그리고
+구두점. cssparser 의 <code>Token</code> 열거형이 그대로다. 주목할 점 두 가지:</p>
+<ul>
+ <li><strong>주석은 토큰이 되지 않는다</strong>. cssparser 는 주석을 토큰으로 (<code>Token::Comment</code>) 만들되 파서가 기본으로 건너뛴다. 장난감은 토크나이저 단계에서 없앤다.</li>
+ <li><strong>함수는 토큰 하나</strong>다. <code>rgb(</code> 는 <code>Function("rgb")</code> 이고 인자는 그 뒤의 평평한 토큰들이다. 괄호의 짝은 파서의 <code>parse_nested_block</code> 이 맞춘다.</li>
+</ul>
+<p>CSS 의 오류 복구는 토큰 층에서 시작된다: 문자열이 줄바꿈으로 끝나면 <code>bad-string</code>, 숫자 뒤에 바로 식별자가 오면
+<code>dimension</code>. 어느 것도 예외가 아니고 "토큰의 종류"다.</p>
+
+<h3>파서: 공백을 건너뛰는 next()</h3>
+<p>cssparser 의 <code>Parser::next()</code> 는 공백과 주석을 건너뛴 다음 토큰을 돌려준다. 선택자처럼 공백이 뜻을 갖는
+곳은 <code>next_including_whitespace_and_comments()</code> 를 쓴다 — 장난감의 <code>next_including_whitespace()</code> 와
+같은 이유로. 또 하나 중요한 도구는 <code>try_parse</code> 다: 파서의 위치를 저장해 두었다가 실패하면 되감는다.
+"여러 문법 중 하나에 맞는지"를 시도하는 모든 곳에서 쓰인다.</p>
+
+<h3>규칙 조립: 트레이트로 갈라 끼우기</h3>
+<p>cssparser 는 규칙의 <em>의미</em>를 모른 채 목록만 읽는다. 사용자가 구현할 트레이트가 둘이다.</p>
+<ul>
+ <li><code>AtRuleParser</code>: <code>@media</code>, <code>@import</code> … 이름을 받고 전처리(prelude)를 읽는다. 모르는 @규칙은 <code>Err</code> 로 돌려주면 통째로 건너뛴다.</li>
+ <li><code>QualifiedRuleParser</code>·<code>DeclarationParser</code>: <code>선택자 { … }</code> 의 전처리와 블록 안의 선언 <code>이름: 값</code> 을 읽는다.</li>
+</ul>
+<p>Stylo 의 <code>rule_parser.rs</code> 가 이 트레이트들을 구현한다(<code>TopLevelRuleParser</code>, <code>NestedRuleParser</code>).
+<code>parse_value</code> 가 <code>Err</code> 를 돌려주면 cssparser 가 그 선언만 버리고 다음 선언으로 간다 — 그래서
+<code>border: 1px solid red</code> 를 모르는 장난감도 나머지 선언은 살아 남는다.</p>
+
+<h3>실습에서 볼 것</h3>
+<ul>
+ <li><code>a:hover</code> — 가상 클래스. 장난감은 선택자를 버린다(스펙: 쓸 수 없는 가상 클래스가 있으면 그 선택자 전체가 무효다). Stylo 는 <code>:hover</code> 를 알고 있으니 규칙이 살아 남는다.</li>
+ <li><code>@media (min-width: 600px) { … }</code> — 중첩 블록. 깊이를 세어 닫는 중괄호까지 건너뛴다.</li>
+ <li><code>color: navy !important</code> — <code>!</code> 와 <code>important</code> 는 값의 일부가 아니라 캐스케이드용 표식이다. 파싱할 때 떼어 내야 한다.</li>
+</ul>
+<p>원본 소스는 아래 <a href="#analysis-css">소스 분석</a>에서 줄 번호와 함께 읽는다. 다음 장(<a href="../style/index.html">셀렉터와 스타일</a>)에서
+이 규칙들을 DOM 에 적용한다.</p>

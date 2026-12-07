@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>01 토크나이저 — 경계 사례</title>
+<style>
+  /* style 요소 안은 RAWTEXT: <, &, --> 를 만나도 태그로 보지 않는다.
+     닫는 style 태그만 끝으로 알아본다. */
+  p > b { color: red }
+</style>
+</head>
+<body>
+<h1>01 토크나이저: 경계 사례</h1>
+
+<h2>주석의 네 가지 모양</h2>
+<!-- 보통 주석 -->
+<!--> 이 줄은 주석이 아니라 "빈 주석" 뒤에 오는 글자다 -->
+<!-- -- 안에 대시 둘 -->
+<p>위의 주석 셋은 데이터 상태로 돌아온 뒤의 글자가 다르다.</p>
+
+<h2>속성을 쓰는 네 가지 방법</h2>
+<p title='작은따옴표' data-kind=따옴표없음 disabled class="a" class="b">
+  속성 값에 따옴표를 붙이는 방법은 세 가지이고, <code>disabled</code> 처럼 값이 없을 수도 있다.
+  <code>class</code> 가 두 번 있으면 첫 번째 것만 남는다.</p>
+
+<h2>문자 참조</h2>
+<p>1 &lt; 2 &amp;&amp; 3 &gt; 2 &mdash; &notit; &#65; &#x1F600; &nbsp;끝</p>
+<p>문자 참조는 세미콜론이 없어도 긴 이름의 접두와 일치하면 바뀐다: &amp;copy &lt;p&gt;</p>
+
+<h2>RAWTEXT 와 RCDATA</h2>
+<textarea rows="2" cols="40">여기 안의 <b>태그</b>와 &amp;는 글자 그대로 보인다</textarea>
+<p>textarea 는 RAWTEXT, title 은 RCDATA 다. 둘 다 안에서 태그를 만들지 않는다.</p>
+
+<h2>빠진 것과 잘못 닫은 것</h2>
+<ul>
+  <li>항목 하나
+  <li>항목 둘 <b>굵게 <i>기울임
+</ul>
+<p>셀프클로징 슬래시 <br/> <img src="no.png" alt="그림 설명"> <span/> 여기까지</p>
+<p>열리지 않은 것을 닫음: </span> </div> 위의 세 태그는 무시된다.</p>
+</body>
+</html>

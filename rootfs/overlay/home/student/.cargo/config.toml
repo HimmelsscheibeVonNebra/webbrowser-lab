@@ -1,0 +1,15 @@
+# Browser Lab (browser VM) defaults: every setting here trades something for
+# shorter builds inside the emulator.  On your own PC you do not need this file.
+[net]
+offline = true              # the VM has no network: never try crates.io
+
+[build]
+incremental = false         # the incremental cache costs more than it saves here
+rustflags = ["-C", "prefer-dynamic"]   # link std as a shared library: the link step is much shorter
+
+[profile.dev]
+debug = 0                   # no debug info (panic messages still show file:line)
+codegen-units = 1
+
+[term]
+progress.when = "never"

@@ -1,0 +1,45 @@
+<h2>토큰화: 글자 스트림을 토큰으로</h2>
+<p>HTML 파싱의 첫 단계는 <strong>토큰화</strong>다. 바이트 스트림을 글자로 디코딩한 뒤, 글자를 하나씩 읽으며
+시작 태그·끝 태그·글자·주석·DOCTYPE 중 하나로 묶는다. 이것은 문맥 자유 문법이 아니라 표로 정의된
+<strong>상태 기계</strong>다. 스펙은 약 80개 상태를 정하고, html5ever 는 그것을 <code>State</code> 열거형 하나와
+상태별 처리 함수로 옮긴다.</p>
+
+<h3>장난감의 구조</h3>
+<p><code>toybrowser/src/html/tokenizer.rs</code> 는 html5ever 의 것과 같은 세 가지를 가진다.</p>
+<ul>
+ <li><code>State</code>: Data, TagOpen, TagName, BeforeAttributeName, …, 각 상태 이름 옆에 스펙 문서의 앵커가 있다.</li>
+ <li><code>Tokenizer::run</code>: <code>step()</code> 을 반복해 <code>ProcessResult::Done</code> 이 될 때까지 돈다.</li>
+ <li><code>TokenSink</code>: 토큰을 받는 쪽. 토크나이저는 DOM 을 모른다 — <code>process_token</code> 으로 토큰을 건넬 뿐이다.</li>
+</ul>
+<p>명령행의 <code>tokens</code> 은 토큰을 그대로 찍는 <code>DumpSink</code> 를 싱크로 쓴다. 이것이 html5ever 저장소의
+<code>examples/tokenize.rs</code> 가 하는 일과 같다. 트리를 만들 때는 싱크 자리에 트리 빌더가 들어간다(다음 장).</p>
+
+<h3>상태 기계 읽는 법</h3>
+<p><code>--trace N</code> 은 한 단계의 <em>현재 상태 · 읽은 글자 · 다음 상태</em> 를 찍는다. 첫 줄들만 봐도 규칙이 보인다.</p>
+<pre>step  state                    char  → next state
+   1  Data                     '&lt;'  → TagOpen
+   2  TagOpen                  '!'  → MarkupDeclarationOpen
+   3  MarkupDeclarationOpen    'D'  → Doctype</pre>
+<p><code>Data</code> 상태에서 <code>&lt;</code> 는 특별한 글자고 나머지는 전부 글자 토큰이다. html5ever 는 이 "나머지"를
+한 글자씩 보지 않고 SIMD 로 한꺼번에 건너뛴다(<code>data_state_simd_fast_path</code>, <code>mod.rs</code> 2915행).
+평범한 텍스트가 문서의 대부분이기 때문에 이 빠른 경로가 토크나이저의 성능을 정한다.</p>
+
+<h3>조각 경계: 상태 기계가 기억한다</h3>
+<p>네트워크에서 HTML 은 조각으로 온다. html5ever 의 입력은 <code>BufferQueue</code> 고, 토크나이저는 글자가 모자라면
+<code>ProcessResult::Suspend</code> 를 돌려주고 조각이 더 오면 멈춘 상태 그대로 이어 간다. 장난감의 <code>--chunk N</code>
+이 같은 실험을 한다: 7글자씩 끊어 넣어도 <strong>태그 토큰의 수는 변하지 않는다</strong>. 문자 토큰은 조각 경계에서
+나뉘는데, 이어지는 문자 토큰을 하나로 잇는 일은 싱크 쪽의 몫이다.</p>
+
+<h3>싱크가 토크나이저의 상태를 바꾼다</h3>
+<p>반대 방향도 있다. 트리 빌더가 <code>&lt;title&gt;</code> 나 <code>&lt;style&gt;</code> 를 만나면 "여기부터는 태그로 보지 말고
+글자로만 읽어라"라고 말해야 한다. html5ever 는 이것을 <code>TokenSinkResult</code> 로 표현한다:
+<code>RawData(states::RawKind)</code>, <code>Plaintext</code>, <code>Script(Handle)</code>. 장난감의 <code>main.rs</code> 도
+같은 이름을 쓴다. 토크나이저가 싱크를 호출하고 싱크의 반환값이 토크나이저의 다음 상태를 정한다 — 두 기계가
+서로를 끌어당기는 모양이다.</p>
+
+<h3>직접 해 보기</h3>
+<ul>
+ <li><code>nano src/html/tokenizer.rs</code> 에서 RAWTEXT 상태의 끝 태그 비교를 망가뜨린 뒤(예: <code>eq_ignore_ascii_case</code> 를 <code>starts_with</code> 로) 다시 실행하라. 컴파일은 2~3분 걸린다.</li>
+ <li><code>../pages/01-tokens.html</code> 의 ParseError 네 개가 각각 어느 상태에서 기록됐는지 <code>--trace</code> 로 찾아라.</li>
+</ul>
+<p>원본 소스는 아래 <a href="#analysis-tokens">소스 분석</a>에서 줄 번호와 함께 읽는다.</p>

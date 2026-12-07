@@ -1,0 +1,13 @@
+[
+  { "cmd": "rustc --version", "expect": "1.97.1" },
+  { "cmd": "cargo --version", "expect": "cargo 1.97.1" },
+  { "cmd": "gcc --version | head -1", "expect": "gcc" },
+  { "cmd": "uname -r", "expect": "6.12" },
+  { "cmd": "test -f /home/student/pages/01-tokens.html && echo pages-ok", "expect": "pages-ok" },
+  { "cmd": "cat /etc/rust-version", "expect": "rustc 1.97.1" },
+  { "cmd": "cd ~/toybrowser && cargo build 2>&1 | tail -1", "expect": "Finished" },
+  { "cmd": "cd ~/toybrowser && cargo run --quiet -- tokens ../pages/01-tokens.html --nows | tail -1", "expect": "-- 118 tokens, 4 parse errors" },
+  { "cmd": "cd ~/toybrowser && cargo run --quiet -- tree ../pages/02-tree.html --nows | tail -7 | head -1", "expect": "-- 97 nodes" },
+  { "cmd": "cd ~/toybrowser && cargo run --quiet -- css ../pages/04-style.css | tail -1", "expect": "-- 6 rules, 1 parse errors, 1 at-rules skipped" },
+  { "cmd": "cd ~/toybrowser && cargo run --quiet -- layout ../pages/05-style.html --css ../pages/04-style.css --width 200 | tail -1", "expect": "viewport width 200 px" }
+]

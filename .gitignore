@@ -1,0 +1,10 @@
+# tests/out/  — examples-test 의 기록
+tests/out/
+node_modules/
+*.tgz
+*.tmp
+.DS_Store
+# course/toybrowser/target/ 은 일부러 추적 대상이다: initramfs 에 미리 넣는 빌드 결과다 (README 의 "이미지 다시 만들기").
+
+# 파이썬 중간물
+__pycache__/

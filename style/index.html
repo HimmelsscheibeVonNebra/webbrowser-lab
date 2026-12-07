@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko" data-langs="ko" data-lang-key="webbrowser-lab-lang" data-title-en="셀렉터 매칭과 스타일 — Stylo · Browser Lab" data-title-ko="셀렉터 매칭과 스타일 — Stylo · Browser Lab">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>셀렉터 매칭과 스타일 — Stylo · Browser Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23306998'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23ffd43b'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+<style>:root{--logo-bg: #2f6ea8; --logo-fg: #ffd43b; --accent: #2f6ea8; --accent-strong: #245a8c; --accent-soft: #e6eef7; --accent-text: #ffffff; --mark: #ffd43b;}@media (prefers-color-scheme: dark){:root{--accent: #6fa8e6; --accent-strong: #8dbbee; --accent-soft: #1d2a3a; --accent-text: #0d1520;}}</style>
+  <link rel="stylesheet" href="../vendor/xterm/xterm.css">
+  <script src="../vendor/xterm/xterm.js"></script>
+  <script src="../build/libv86.js"></script>
+  <script src="../js/vm.js"></script>
+</head>
+<body data-root="../" data-site="{&quot;sourceRoot&quot;:&quot;src&quot;,&quot;langs&quot;:[&quot;ko&quot;]}" data-vm="{&quot;memoryMb&quot;:512,&quot;vgaMemoryMb&quot;:2,&quot;display&quot;:&quot;serial&quot;,&quot;kernel&quot;:&quot;images/bzImage&quot;,&quot;initrd&quot;:&quot;images/rootfs.cpio.gz&quot;,&quot;cmdline&quot;:&quot;console=ttyS0 rdinit=/init loglevel=1&quot;,&quot;dirArg&quot;:&quot;lab.dir={dir}&quot;,&quot;home&quot;:&quot;/home/student&quot;,&quot;cd&quot;:&quot;cd ~/{dir}&quot;,&quot;filesystem&quot;:{&quot;basefs&quot;:&quot;images/9p/fs.json&quot;,&quot;baseurl&quot;:&quot;images/9p/base/&quot;},&quot;ready&quot;:&quot;Browser Lab -- &quot;,&quot;prompt&quot;:&quot;student@webbrowser-lab:[^\\n]*\\$ $&quot;,&quot;termBar&quot;:&quot;student@webbrowser-lab&quot;,&quot;bootSeconds&quot;:&quot;5–10&quot;,&quot;term&quot;:{&quot;cols&quot;:100,&quot;rows&quot;:30},&quot;dir&quot;:&quot;toybrowser&quot;}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">&gt;_</span><span>Browser Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span>셀렉터 매칭과 스타일 — Stylo<span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../tokens/index.html"><span class="toc-num">01</span>HTML 토큰화 — html5ever 토크나이저</a></li>
+          <li><a href="../tree/index.html"><span class="toc-num">02</span>트리 빌딩과 DOM — html5ever 트리 빌더</a></li>
+          <li><a href="../css/index.html"><span class="toc-num">03</span>CSS 파싱 — cssparser 토크나이저와 규칙</a></li>
+          <li><a href="../style/index.html" aria-current="page"><span class="toc-num">04</span>셀렉터 매칭과 스타일 — Stylo</a></li>
+
+        </ol>
+      </details>
+      <details class="toc src-toc" id="srctoc">
+        <summary>소스 분석<span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <div class="toc-menu src-menu">
+          <input id="src-search" type="search" placeholder="심볼·파일 검색 (예: do_fork, fork.c)" autocomplete="off" spellcheck="false" aria-label="소스 검색">
+          <ol id="src-menu"></ol>
+        </div>
+      </details>
+      <nav class="chapnav" aria-label="장 바로가기">
+        <a href="../tokens/index.html" title="HTML 토큰화 — html5ever 토크나이저">토큰화</a>
+        <a href="../tree/index.html" title="트리 빌딩과 DOM — html5ever 트리 빌더">트리 빌딩</a>
+        <a href="../css/index.html" title="CSS 파싱 — cssparser 토크나이저와 규칙">CSS 파싱</a>
+        <a href="../style/index.html" aria-current="page" title="셀렉터 매칭과 스타일 — Stylo">셀렉터와 스타일</a>
+      </nav>
+
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <span class="eyebrow">04장 · 예제 3개</span>
+      <nav class="pager" aria-label="Previous and next chapter / 이전·다음 장"><a class="prev" href="../css/index.html" title="CSS 파싱 — cssparser 토크나이저와 규칙">← 03 CSS 파싱</a><span></span></nav>
+    </div>
+    <h1>셀렉터 매칭과 스타일 — Stylo</h1>
+    <div class="lead"><p>DOM 의 모든 요소에 맞는 규칙을 찾고(매칭), 이긴 선언을 골라(캐스케이드) 계산된 스타일을 만든 뒤, 블록 레이아웃과 글자 화면까지 내려간다. Stylo 의 셀렉터·매칭·캐스케이드를 읽는다. (슬라이드 16장, 17장, 19·20장) <span class="muted">·</span> <a href="#analysis-style">소스 분석 ↓</a> · <a href="#notes-style">강의 내용 ↓</a></p></div>
+  </header>
+  <main>
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/file name" aria-label="File to download (in /mnt/host)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@webbrowser-lab</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">편집기는 <code>nano</code>입니다. 예제 코드는 <code>~/toybrowser</code>, 문서와 스타일시트는 <code>~/pages</code>에 있습니다.</div>
+      <div class="hint">예제 코드는 모두 가상 머신의 홈 디렉터리에 있습니다. 이 페이지의 예제는 모두 한 가상 머신에서 실행합니다. 다른 예제를 고르면 같은 머신에서 그 디렉터리로 이동하며, 고친 파일은 그대로 남습니다 (처음 상태로 돌리려면 재부팅).</div>
+    </section>
+    <aside class="guide">
+      <nav class="ex-picker" aria-label="Examples / 예제">
+        <h2>예제</h2>
+      <div class="ex-group">
+        <div class="ex-buttons">
+          <button type="button" data-pick="style_match" aria-pressed="true">style_match</button>
+          <button type="button" data-pick="layout_boxes" aria-pressed="false">layout_boxes</button>
+          <button type="button" data-pick="paint_ascii" aria-pressed="false">paint_ascii</button>
+        </div>
+      </div>
+      </nav>
+      <section class="ex-panel" data-ex="style_match" data-dir="toybrowser">
+        <h2>style_match <span class="muted">~/toybrowser</span></h2>
+        <p>요소마다 맞은 규칙과 계산된 스타일을 찍는다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+        <li>
+          <div class="cmd"><button type="button" data-cmd="cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | sed -n &apos;/^h1#main.title/,/^em/p&apos; | cut -c1-120" title="Run in the terminal / 터미널에서 실행" aria-label="Run: cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | sed -n &apos;/^h1#main.title/,/^em/p&apos; | cut -c1-120">▶</button><code>cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | sed -n '/^h1#main.title/,/^em/p' | cut -c1-120</code></div>
+          <p>h1#main.title 에는 h1 (0,0,1) 보다 .title (0,1,0) 이 이겨 글자색이 #4682b4 다. p 는 !important 때문에 #000080(navy) 다.</p>
+        </li>
+        <li>
+          <div class="cmd"><button type="button" data-cmd="cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | grep -B3 &apos;display: none&apos; | tail -4 | cut -c1-120" title="Run in the terminal / 터미널에서 실행" aria-label="Run: cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | grep -B3 &apos;display: none&apos; | tail -4 | cut -c1-120">▶</button><code>cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | grep -B3 'display: none' | tail -4 | cut -c1-120</code></div>
+          <p>p.hidden 은 .hidden 규칙으로 display: none 이 된다. 위의 em 에는 맞는 규칙이 없어도 글자색 navy 를 부모(p)에게서 물려받았다 — 상속.</p>
+        </li>
+      </ol>
+      <p class="callout">규칙 번호(#N)는 스타일시트 전체에서 나온 순서다. UA 시트 → &amp;lt;style&amp;gt; → --css 파일 순서이며, 같은 명시성이면 나중이 이긴다.</p>
+      </section>
+      <section class="ex-panel" data-ex="layout_boxes" data-dir="toybrowser" hidden>
+        <h2>layout_boxes <span class="muted">~/toybrowser</span></h2>
+        <p>DOM 에서 박스 트리를 만들고 블록 서식으로 위치와 크기를 정한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+        <li>
+          <div class="cmd"><button type="button" data-cmd="cargo run --quiet -- layout ../pages/05-style.html --css ../pages/04-style.css --width 200 | tail -16" title="Run in the terminal / 터미널에서 실행" aria-label="Run: cargo run --quiet -- layout ../pages/05-style.html --css ../pages/04-style.css --width 200 | tail -16">▶</button><code>cargo run --quiet -- layout ../pages/05-style.html --css ../pages/04-style.css --width 200 | tail -16</code></div>
+          <p>display: none 인 p.hidden 은 박스가 없다. .note 의 margin-top 12px 만큼 y 가 밀려 있다.</p>
+        </li>
+      </ol>
+      <p class="callout">이 장난감의 레이아웃은 블록 쌓기만 한다. 인라인·float·flex·table 은 없다(Servo 5부).</p>
+      </section>
+      <section class="ex-panel" data-ex="paint_ascii" data-dir="toybrowser" hidden>
+        <h2>paint_ascii <span class="muted">~/toybrowser</span></h2>
+        <p>박스를 글자 격자(한 글자 = 8×14px)에 그린다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+        <li>
+          <div class="cmd"><button type="button" data-cmd="cargo run --quiet -- paint ../pages/05-style.html --css ../pages/04-style.css --width 160" title="Run in the terminal / 터미널에서 실행" aria-label="Run: cargo run --quiet -- paint ../pages/05-style.html --css ../pages/04-style.css --width 160">▶</button><code>cargo run --quiet -- paint ../pages/05-style.html --css ../pages/04-style.css --width 160</code></div>
+          <p>+ 는 어두운 배경(#4682b4), . 은 밝은 배경(#ffffe0). 배경을 먼저, 글자를 나중에, 자식을 소스 순서대로 그린다.</p>
+        </li>
+      </ol>
+      <p class="callout">Servo 는 여기서 디스플레이 리스트를 만들어 WebRender 에 넘기고, WebRender 이 GPU 명령으로 바꾼다(슬라이드 26·28장).</p>
+      </section>
+
+    </aside>
+  </main>
+  <section class="sources">
+    <h2>소스</h2>
+    <div class="ex-sources" data-ex="style_match">
+    <details class="source" open data-path="home/student/toybrowser/src/style/matching.rs">
+      <summary>src/style/matching.rs <span class="muted src-lines" data-lines="54">54줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">//! 셀렉터 매칭 — Stylo `selectors/matching.rs` 의 `matches_selector`·`matches_complex_selector`.</span>
+<span class="ln">//!</span>
+<span class="ln">//! 복합(복합 셀렉터 여러 개) 셀렉터는 오른쪽부터 맞춘다. 주어진 요소가 맨 오른쪽 복합 셀렉터에</span>
+<span class="ln">//! 맞지 않으면 바로 거짓이다 — 대부분의 요소는 여기서 끝난다. 맞으면 결합자를 따라 위로 올라간다.</span>
+<span class="ln"> </span>
+<span class="ln">use super::selector::{Combinator, CompoundSelector, Component, Selector};</span>
+<span class="ln">use crate::dom::{Dom, NodeId};</span>
+<span class="ln"> </span>
+<span class="ln">/// 요소가 복합 셀렉터 하나(공백 없이 이어 붙은 단순 셀렉터들)에 맞는가. 전부 맞아야 참이다.</span>
+<span class="ln">fn matches_compound(dom: &amp;Dom, elem: NodeId, compound: &amp;CompoundSelector) -&gt; bool {</span>
+<span class="ln">    let Some(e) = dom.element(elem) else { return false };</span>
+<span class="ln">    compound.components.iter().all(|c| match c {</span>
+<span class="ln">        Component::Type(name) =&gt; e.name == *name,</span>
+<span class="ln">        Component::Universal =&gt; true,</span>
+<span class="ln">        Component::Id(id) =&gt; e.attr(&quot;id&quot;) == Some(id.as_str()),</span>
+<span class="ln">        Component::Class(class) =&gt; e.classes().any(|c| c == class),</span>
+<span class="ln">    })</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 요소가 셀렉터에 맞는가 (`matches_selector`).</span>
+<span class="ln">pub fn matches_selector(dom: &amp;Dom, elem: NodeId, selector: &amp;Selector) -&gt; bool {</span>
+<span class="ln">    // 1) 주어진 요소가 맨 오른쪽 복합 셀렉터에 맞는가</span>
+<span class="ln">    if !matches_compound(dom, elem, &amp;selector.compounds[0]) {</span>
+<span class="ln">        return false;</span>
+<span class="ln">    }</span>
+<span class="ln">    // 2) 결합자를 따라 조상으로 올라가며 나머지 복합 셀렉터에 맞는 조상이 있는가</span>
+<span class="ln">    let mut candidate = elem;</span>
+<span class="ln">    for (i, combinator) in selector.combinators.iter().enumerate() {</span>
+<span class="ln">        let target = &amp;selector.compounds[i + 1];</span>
+<span class="ln">        let found = match combinator {</span>
+<span class="ln">            Combinator::Child =&gt; dom</span>
+<span class="ln">                .parent(candidate)</span>
+<span class="ln">                .filter(|p| dom.is_element(*p))</span>
+<span class="ln">                .filter(|p| matches_compound(dom, *p, target)),</span>
+<span class="ln">            Combinator::Descendant =&gt; {</span>
+<span class="ln">                let mut cur = dom.parent(candidate);</span>
+<span class="ln">                let mut found = None;</span>
+<span class="ln">                while let Some(p) = cur {</span>
+<span class="ln">                    if dom.is_element(p) &amp;&amp; matches_compound(dom, p, target) {</span>
+<span class="ln">                        found = Some(p);</span>
+<span class="ln">                        break;</span>
+<span class="ln">                    }</span>
+<span class="ln">                    cur = dom.parent(p);</span>
+<span class="ln">                }</span>
+<span class="ln">                found</span>
+<span class="ln">            }</span>
+<span class="ln">        };</span>
+<span class="ln">        match found {</span>
+<span class="ln">            Some(p) =&gt; candidate = p,</span>
+<span class="ln">            None =&gt; return false,</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    true</span>
+<span class="ln">}</span></code></pre>
+    </details>
+    <details class="source" data-path="home/student/toybrowser/src/style/matching.rs">
+      <summary>src/style/cascade.rs <span class="muted src-lines" data-lines="288">288줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">//! 캐스케이드와 계산된 값 — Stylo `style/properties/cascade.rs`(`cascade`, `apply_declarations`)와</span>
+<span class="ln">//! `style/properties/longhands.mako.rs`(계산된 구조체)의 축소판.</span>
+<span class="ln">//!</span>
+<span class="ln">//! 계산된 스타일은 프로퍼티 하나에 필드 하나다. Servo 는 이 구조체를 `longhands.toml` 에서 생성한다.</span>
+<span class="ln"> </span>
+<span class="ln">use crate::css::stylesheet::Declaration;</span>
+<span class="ln">use crate::css::tokenizer::Token;</span>
+<span class="ln">use super::selector::Specificity;</span>
+<span class="ln"> </span>
+<span class="ln">#[derive(Debug, Clone, Copy, PartialEq, Eq)]</span>
+<span class="ln">pub struct Color {</span>
+<span class="ln">    pub r: u8,</span>
+<span class="ln">    pub g: u8,</span>
+<span class="ln">    pub b: u8,</span>
+<span class="ln">    /// 0 이면 투명</span>
+<span class="ln">    pub a: u8,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl Color {</span>
+<span class="ln">    pub const fn rgb(r: u8, g: u8, b: u8) -&gt; Color {</span>
+<span class="ln">        Color { r, g, b, a: 255 }</span>
+<span class="ln">    }</span>
+<span class="ln"> </span>
+<span class="ln">    pub const BLACK: Color = Color::rgb(0, 0, 0);</span>
+<span class="ln">    pub const TRANSPARENT: Color = Color { r: 0, g: 0, b: 0, a: 0 };</span>
+<span class="ln"> </span>
+<span class="ln">    /// 밝기 (0–255). 페인트가 글자를 고르는 데 쓴다.</span>
+<span class="ln">    pub fn luminance(&amp;self) -&gt; u32 {</span>
+<span class="ln">        (u32::from(self.r) * 299 + u32::from(self.g) * 587 + u32::from(self.b) * 114) / 1000</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl std::fmt::Display for Color {</span>
+<span class="ln">    fn fmt(&amp;self, f: &amp;mut std::fmt::Formatter&lt;'_&gt;) -&gt; std::fmt::Result {</span>
+<span class="ln">        if self.a == 0 {</span>
+<span class="ln">            write!(f, &quot;transparent&quot;)</span>
+<span class="ln">        } else if self.a == 255 {</span>
+<span class="ln">            write!(f, &quot;#{:02x}{:02x}{:02x}&quot;, self.r, self.g, self.b)</span>
+<span class="ln">        } else {</span>
+<span class="ln">            write!(f, &quot;#{:02x}{:02x}{:02x}{:02x}&quot;, self.r, self.g, self.b, self.a)</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// `display` 프로퍼티</span>
+<span class="ln">#[derive(Debug, Clone, Copy, PartialEq, Eq)]</span>
+<span class="ln">pub enum Display {</span>
+<span class="ln">    Inline,</span>
+<span class="ln">    Block,</span>
+<span class="ln">    None,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl std::fmt::Display for Display {</span>
+<span class="ln">    fn fmt(&amp;self, f: &amp;mut std::fmt::Formatter&lt;'_&gt;) -&gt; std::fmt::Result {</span>
+<span class="ln">        let s = match self {</span>
+<span class="ln">            Display::Inline =&gt; &quot;inline&quot;,</span>
+<span class="ln">            Display::Block =&gt; &quot;block&quot;,</span>
+<span class="ln">            Display::None =&gt; &quot;none&quot;,</span>
+<span class="ln">        };</span>
+<span class="ln">        f.write_str(s)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">#[derive(Debug, Clone, Copy, PartialEq, Eq)]</span>
+<span class="ln">pub enum TextAlign {</span>
+<span class="ln">    Start,</span>
+<span class="ln">    Center,</span>
+<span class="ln">    End,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl std::fmt::Display for TextAlign {</span>
+<span class="ln">    fn fmt(&amp;self, f: &amp;mut std::fmt::Formatter&lt;'_&gt;) -&gt; std::fmt::Result {</span>
+<span class="ln">        let s = match self {</span>
+<span class="ln">            TextAlign::Start =&gt; &quot;start&quot;,</span>
+<span class="ln">            TextAlign::Center =&gt; &quot;center&quot;,</span>
+<span class="ln">            TextAlign::End =&gt; &quot;end&quot;,</span>
+<span class="ln">        };</span>
+<span class="ln">        f.write_str(s)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 계산된 값. 위에서부터: 상속되지 않는 것(display, background, margin), 상속되는 것(color, font, text-align).</span>
+<span class="ln">#[derive(Debug, Clone, PartialEq)]</span>
+<span class="ln">pub struct ComputedValues {</span>
+<span class="ln">    pub display: Display,</span>
+<span class="ln">    pub color: Color,</span>
+<span class="ln">    pub background_color: Color,</span>
+<span class="ln">    pub font_size: f32,</span>
+<span class="ln">    pub font_weight: u16,</span>
+<span class="ln">    pub margin_top: f32,</span>
+<span class="ln">    pub margin_bottom: f32,</span>
+<span class="ln">    pub text_align: TextAlign,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl ComputedValues {</span>
+<span class="ln">    /// 초기값 (`longhands.toml` 의 `initial_value`). `color` 의 초기값은 검정(canvastext)이다.</span>
+<span class="ln">    pub fn initial() -&gt; ComputedValues {</span>
+<span class="ln">        ComputedValues {</span>
+<span class="ln">            display: Display::Inline,</span>
+<span class="ln">            color: Color::BLACK,</span>
+<span class="ln">            background_color: Color::TRANSPARENT,</span>
+<span class="ln">            font_size: 16.0,</span>
+<span class="ln">            font_weight: 400,</span>
+<span class="ln">            margin_top: 0.0,</span>
+<span class="ln">            margin_bottom: 0.0,</span>
+<span class="ln">            text_align: TextAlign::Start,</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln"> </span>
+<span class="ln">    /// 부모에서 시작한다. 상속되는 프로퍼티만 복사하고 나머지는 초기값이다</span>
+<span class="ln">    /// (`longhands.toml` 의 `inherited: true`).</span>
+<span class="ln">    pub fn inherit_from(parent: &amp;ComputedValues) -&gt; ComputedValues {</span>
+<span class="ln">        ComputedValues {</span>
+<span class="ln">            display: Display::Inline,</span>
+<span class="ln">            background_color: Color::TRANSPARENT,</span>
+<span class="ln">            margin_top: 0.0,</span>
+<span class="ln">            margin_bottom: 0.0,</span>
+<span class="ln">            color: parent.color,</span>
+<span class="ln">            font_size: parent.font_size,</span>
+<span class="ln">            font_weight: parent.font_weight,</span>
+<span class="ln">            text_align: parent.text_align,</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln"> </span>
+<span class="ln">    pub fn to_css(&amp;self) -&gt; String {</span>
+<span class="ln">        format!(</span>
+<span class="ln">            &quot;display: {}; color: {}; background-color: {}; font-size: {}px; font-weight: {}; \</span>
+<span class="ln">             margin-top: {}px; margin-bottom: {}px; text-align: {}&quot;,</span>
+<span class="ln">            self.display,</span>
+<span class="ln">            self.color,</span>
+<span class="ln">            self.background_color,</span>
+<span class="ln">            self.font_size,</span>
+<span class="ln">            self.font_weight,</span>
+<span class="ln">            self.margin_top,</span>
+<span class="ln">            self.margin_bottom,</span>
+<span class="ln">            self.text_align</span>
+<span class="ln">        )</span>
+<span class="ln">    }</span>
+<span class="ln"> </span>
+<span class="ln">    /// 선언 하나를 이 값에 적용한다. 모르는 프로퍼티나 못 쓰는 값이면 false (그 선언만 무시된다).</span>
+<span class="ln">    pub fn apply(&amp;mut self, name: &amp;str, value: &amp;[Token]) -&gt; bool {</span>
+<span class="ln">        match name {</span>
+<span class="ln">            &quot;display&quot; =&gt; {</span>
+<span class="ln">                self.display = match keyword(value).as_deref() {</span>
+<span class="ln">                    Some(&quot;block&quot;) =&gt; Display::Block,</span>
+<span class="ln">                    Some(&quot;none&quot;) =&gt; Display::None,</span>
+<span class="ln">                    Some(&quot;inline&quot;) =&gt; Display::Inline,</span>
+<span class="ln">                    _ =&gt; return false,</span>
+<span class="ln">                };</span>
+<span class="ln">            }</span>
+<span class="ln">            &quot;color&quot; | &quot;background-color&quot; =&gt; {</span>
+<span class="ln">                let Some(c) = parse_color(value) else { return false };</span>
+<span class="ln">                if name == &quot;color&quot; {</span>
+<span class="ln">                    self.color = c;</span>
+<span class="ln">                } else {</span>
+<span class="ln">                    self.background_color = c;</span>
+<span class="ln">                }</span>
+<span class="ln">            }</span>
+<span class="ln">            &quot;font-size&quot; =&gt; {</span>
+<span class="ln">                let Some(n) = length_px(value) else { return false };</span>
+<span class="ln">                self.font_size = n.max(1.0);</span>
+<span class="ln">            }</span>
+<span class="ln">            &quot;font-weight&quot; =&gt; {</span>
+<span class="ln">                self.font_weight = match value.first() {</span>
+<span class="ln">                    Some(Token::Number(n)) =&gt; *n as u16,</span>
+<span class="ln">                    _ =&gt; match keyword(value).as_deref() {</span>
+<span class="ln">                        Some(&quot;normal&quot;) =&gt; 400,</span>
+<span class="ln">                        Some(&quot;bold&quot;) =&gt; 700,</span>
+<span class="ln">                        _ =&gt; return false,</span>
+<span class="ln">                    },</span>
+<span class="ln">                };</span>
+<span class="ln">            }</span>
+<span class="ln">            &quot;margin-top&quot; | &quot;margin-bottom&quot; =&gt; {</span>
+<span class="ln">                let Some(n) = length_px(value) else { return false };</span>
+<span class="ln">                if name == &quot;margin-top&quot; {</span>
+<span class="ln">                    self.margin_top = n.max(0.0);</span>
+<span class="ln">                } else {</span>
+<span class="ln">                    self.margin_bottom = n.max(0.0);</span>
+<span class="ln">                }</span>
+<span class="ln">            }</span>
+<span class="ln">            &quot;text-align&quot; =&gt; {</span>
+<span class="ln">                self.text_align = match keyword(value).as_deref() {</span>
+<span class="ln">                    Some(&quot;center&quot;) =&gt; TextAlign::Center,</span>
+<span class="ln">                    Some(&quot;end&quot;) | Some(&quot;right&quot;) =&gt; TextAlign::End,</span>
+<span class="ln">                    Some(&quot;start&quot;) | Some(&quot;left&quot;) =&gt; TextAlign::Start,</span>
+<span class="ln">                    _ =&gt; return false,</span>
+<span class="ln">                };</span>
+<span class="ln">            }</span>
+<span class="ln">            _ =&gt; return false,</span>
+<span class="ln">        }</span>
+<span class="ln">        true</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 캐스케이드에 들어가는 선언 하나: 어느 규칙에서 왔는지가 순위를 정한다.</span>
+<span class="ln">#[derive(Debug, Clone, Copy)]</span>
+<span class="ln">pub struct CascadeEntry&lt;'a&gt; {</span>
+<span class="ln">    pub specificity: Specificity,</span>
+<span class="ln">    /// 스타일시트 전체에서의 순서 (먼저 온 규칙이 작다)</span>
+<span class="ln">    pub order: usize,</span>
+<span class="ln">    pub declaration: &amp;'a Declaration,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 캐스케이드: 이긴 선언만 남기는 대신, 낮은 순위부터 차례로 덮어쓴다.</span>
+<span class="ln">/// 순위 = (importance, 명시성, 소스 순서). 같은 순서면 나중이 이긴다.</span>
+<span class="ln">pub fn cascade(parent: Option&lt;&amp;ComputedValues&gt;, entries: &amp;mut [CascadeEntry&lt;'_&gt;]) -&gt; ComputedValues {</span>
+<span class="ln">    let mut values = match parent {</span>
+<span class="ln">        Some(p) =&gt; ComputedValues::inherit_from(p),</span>
+<span class="ln">        None =&gt; ComputedValues::initial(),</span>
+<span class="ln">    };</span>
+<span class="ln">    entries.sort_by_key(|e| (e.declaration.important, e.specificity, e.order));</span>
+<span class="ln">    for e in entries.iter() {</span>
+<span class="ln">        values.apply(&amp;e.declaration.name, &amp;e.declaration.value);</span>
+<span class="ln">    }</span>
+<span class="ln">    values</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">fn keyword(tokens: &amp;[Token]) -&gt; Option&lt;String&gt; {</span>
+<span class="ln">    match tokens.first()? {</span>
+<span class="ln">        Token::Ident(s) =&gt; Some(s.to_ascii_lowercase()),</span>
+<span class="ln">        _ =&gt; None,</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">fn length_px(tokens: &amp;[Token]) -&gt; Option&lt;f32&gt; {</span>
+<span class="ln">    match tokens.first()? {</span>
+<span class="ln">        Token::Number(n) =&gt; Some(*n),</span>
+<span class="ln">        Token::Dimension(n, unit) if unit.eq_ignore_ascii_case(&quot;px&quot;) =&gt; Some(*n),</span>
+<span class="ln">        _ =&gt; None,</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">fn hex_pair(s: &amp;str) -&gt; Option&lt;u8&gt; {</span>
+<span class="ln">    u8::from_str_radix(s, 16).ok()</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 색: `#rgb`·`#rrggbb`·`rgb(r, g, b)`·이름. (`rgb()` 의 세 숫자는 0–255 로 본다.)</span>
+<span class="ln">pub fn parse_color(tokens: &amp;[Token]) -&gt; Option&lt;Color&gt; {</span>
+<span class="ln">    match tokens.first()? {</span>
+<span class="ln">        Token::Hash(h) =&gt; match h.len() {</span>
+<span class="ln">            3 =&gt; {</span>
+<span class="ln">                let d = |i: usize| u8::from_str_radix(&amp;h[i..i + 1].repeat(2), 16).ok();</span>
+<span class="ln">                Some(Color::rgb(d(0)?, d(1)?, d(2)?))</span>
+<span class="ln">            }</span>
+<span class="ln">            6 =&gt; Some(Color::rgb(hex_pair(&amp;h[0..2])?, hex_pair(&amp;h[2..4])?, hex_pair(&amp;h[4..6])?)),</span>
+<span class="ln">            _ =&gt; None,</span>
+<span class="ln">        },</span>
+<span class="ln">        Token::Function(f) if f.eq_ignore_ascii_case(&quot;rgb&quot;) =&gt; {</span>
+<span class="ln">            let nums: Vec&lt;f32&gt; = tokens[1..]</span>
+<span class="ln">                .iter()</span>
+<span class="ln">                .filter_map(|t| match t {</span>
+<span class="ln">                    Token::Number(n) | Token::Percentage(n) =&gt; Some(*n),</span>
+<span class="ln">                    _ =&gt; None,</span>
+<span class="ln">                })</span>
+<span class="ln">                .collect();</span>
+<span class="ln">            if nums.len() != 3 {</span>
+<span class="ln">                return None;</span>
+<span class="ln">            }</span>
+<span class="ln">            let c = |n: f32| n.clamp(0.0, 255.0) as u8;</span>
+<span class="ln">            Some(Color::rgb(c(nums[0]), c(nums[1]), c(nums[2])))</span>
+<span class="ln">        }</span>
+<span class="ln">        Token::Ident(name) =&gt; named_color(&amp;name.to_ascii_lowercase()),</span>
+<span class="ln">        _ =&gt; None,</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">fn named_color(name: &amp;str) -&gt; Option&lt;Color&gt; {</span>
+<span class="ln">    Some(match name {</span>
+<span class="ln">        &quot;black&quot; =&gt; Color::rgb(0, 0, 0),</span>
+<span class="ln">        &quot;white&quot; =&gt; Color::rgb(255, 255, 255),</span>
+<span class="ln">        &quot;silver&quot; =&gt; Color::rgb(192, 192, 192),</span>
+<span class="ln">        &quot;gray&quot; | &quot;grey&quot; =&gt; Color::rgb(128, 128, 128),</span>
+<span class="ln">        &quot;red&quot; =&gt; Color::rgb(255, 0, 0),</span>
+<span class="ln">        &quot;maroon&quot; =&gt; Color::rgb(128, 0, 0),</span>
+<span class="ln">        &quot;yellow&quot; =&gt; Color::rgb(255, 255, 0),</span>
+<span class="ln">        &quot;olive&quot; =&gt; Color::rgb(128, 128, 0),</span>
+<span class="ln">        &quot;lime&quot; | &quot;green&quot; =&gt; Color::rgb(0, 128, 0),</span>
+<span class="ln">        &quot;aqua&quot; | &quot;cyan&quot; =&gt; Color::rgb(0, 255, 255),</span>
+<span class="ln">        &quot;teal&quot; =&gt; Color::rgb(0, 128, 128),</span>
+<span class="ln">        &quot;blue&quot; =&gt; Color::rgb(0, 0, 255),</span>
+<span class="ln">        &quot;navy&quot; =&gt; Color::rgb(0, 0, 128),</span>
+<span class="ln">        &quot;fuchsia&quot; | &quot;magenta&quot; =&gt; Color::rgb(255, 0, 255),</span>
+<span class="ln">        &quot;purple&quot; =&gt; Color::rgb(128, 0, 128),</span>
+<span class="ln">        &quot;orange&quot; =&gt; Color::rgb(255, 165, 0),</span>
+<span class="ln">        &quot;transparent&quot; =&gt; Color::TRANSPARENT,</span>
+<span class="ln">        _ =&gt; return None,</span>
+<span class="ln">    })</span>
+<span class="ln">}</span></code></pre>
+    </details>
+    <details class="source" data-path="home/student/toybrowser/src/style/matching.rs">
+      <summary>src/style/selector.rs <span class="muted src-lines" data-lines="144">144줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">//! 셀렉터 — Stylo(`selectors/parser.rs`)의 `Selector`·`Component`·`Combinator`·`Specificity` 축소판.</span>
+<span class="ln">//!</span>
+<span class="ln">//! Stylo 의 셀렉터는 `Component` 하나가 단순 셀렉터·결합자 둘 다 나타내는 평평한 목록이고,</span>
+<span class="ln">//! 매칭은 `next_sequence()` 로 오른쪽(주어진 요소)부터 왼쪽으로 읽는다. 여기서는 복합 셀렉터</span>
+<span class="ln">//!(`CompoundSelector`)와 결합자(`Combinator`)를 번갈아 놓은 두 벡터로 같은 순서를 표현한다.</span>
+<span class="ln"> </span>
+<span class="ln">use crate::css::tokenizer::{show, Token};</span>
+<span class="ln"> </span>
+<span class="ln">/// 복합 셀렉터를 이루는 단순 셀렉터 (cssparser `SimpleSelector`, Stylo `Component`)</span>
+<span class="ln">#[derive(Debug, Clone, PartialEq)]</span>
+<span class="ln">pub enum Component {</span>
+<span class="ln">    /// `div`</span>
+<span class="ln">    Type(String),</span>
+<span class="ln">    /// `*`</span>
+<span class="ln">    Universal,</span>
+<span class="ln">    /// `#id`</span>
+<span class="ln">    Id(String),</span>
+<span class="ln">    /// `.class`</span>
+<span class="ln">    Class(String),</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 공백 없이 이어 붙은 단순 셀렉터들: `div.menu#main`</span>
+<span class="ln">#[derive(Debug, Clone, PartialEq)]</span>
+<span class="ln">pub struct CompoundSelector {</span>
+<span class="ln">    pub components: Vec&lt;Component&gt;,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 결합자. 이 장난감은 자손(`A B`)과 자식(`A &gt; B`)만 안다.</span>
+<span class="ln">#[derive(Debug, Clone, Copy, PartialEq, Eq)]</span>
+<span class="ln">pub enum Combinator {</span>
+<span class="ln">    Descendant,</span>
+<span class="ln">    Child,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 복합 셀렉터와 결합자. `compounds[0]` 이 맨 오른쪽(주어진 요소에 맞추는 쪽)이고 왼쪽으로 간다.</span>
+<span class="ln">#[derive(Debug, Clone, PartialEq)]</span>
+<span class="ln">pub struct Selector {</span>
+<span class="ln">    pub compounds: Vec&lt;CompoundSelector&gt;,</span>
+<span class="ln">    /// `combinators[i]` 는 `compounds[i]` 와 `compounds[i + 1]` 사이의 결합자</span>
+<span class="ln">    pub combinators: Vec&lt;Combinator&gt;,</span>
+<span class="ln">    /// 원래 글자 (출력용)</span>
+<span class="ln">    pub text: String,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 명시성 (a, b, c) — id, 클래스류, 요소 셀렉터의 수. `Ord` 가 이 순서를 비교한다.</span>
+<span class="ln">#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]</span>
+<span class="ln">pub struct Specificity {</span>
+<span class="ln">    pub id_selectors: u32,</span>
+<span class="ln">    pub class_like_selectors: u32,</span>
+<span class="ln">    pub element_selectors: u32,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl Specificity {</span>
+<span class="ln">    pub fn is_empty(&amp;self) -&gt; bool {</span>
+<span class="ln">        self.id_selectors == 0 &amp;&amp; self.class_like_selectors == 0 &amp;&amp; self.element_selectors == 0</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl std::fmt::Display for Specificity {</span>
+<span class="ln">    fn fmt(&amp;self, f: &amp;mut std::fmt::Formatter&lt;'_&gt;) -&gt; std::fmt::Result {</span>
+<span class="ln">        write!(f, &quot;({},{},{})&quot;, self.id_selectors, self.class_like_selectors, self.element_selectors)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 선택자 하나를 토큰에서 만든다. Stylo `Selector::parse` 의 `parse_complex_selector` 에 해당.</span>
+<span class="ln">/// 못 만들면 `Err(이유)` — 규칙은 살리고 이 선택자만 버린다.</span>
+<span class="ln">pub fn parse_selector(tokens: &amp;[Token]) -&gt; Result&lt;Selector, String&gt; {</span>
+<span class="ln">    let mut compounds: Vec&lt;CompoundSelector&gt; = Vec::new();</span>
+<span class="ln">    let mut combinators: Vec&lt;Combinator&gt; = Vec::new();</span>
+<span class="ln">    // 직전에 본 결합자. 공백은 &quot;일단 자손&quot;이고 바로 뒤에 `&gt;` 가 오면 자식으로 바뀐다.</span>
+<span class="ln">    let mut pending: Option&lt;Combinator&gt; = None;</span>
+<span class="ln">    let mut i = 0;</span>
+<span class="ln">    while i &lt; tokens.len() {</span>
+<span class="ln">        let component = match &amp;tokens[i] {</span>
+<span class="ln">            Token::WhiteSpace =&gt; {</span>
+<span class="ln">                if !compounds.is_empty() &amp;&amp; pending.is_none() {</span>
+<span class="ln">                    pending = Some(Combinator::Descendant);</span>
+<span class="ln">                }</span>
+<span class="ln">                i += 1;</span>
+<span class="ln">                continue;</span>
+<span class="ln">            }</span>
+<span class="ln">            Token::Delim('&gt;') =&gt; {</span>
+<span class="ln">                if compounds.is_empty() {</span>
+<span class="ln">                    return Err(&quot;combinator-at-start&quot;.to_string());</span>
+<span class="ln">                }</span>
+<span class="ln">                pending = Some(Combinator::Child);</span>
+<span class="ln">                i += 1;</span>
+<span class="ln">                continue;</span>
+<span class="ln">            }</span>
+<span class="ln">            Token::Ident(name) =&gt; Component::Type(name.to_ascii_lowercase()),</span>
+<span class="ln">            Token::Delim('*') =&gt; Component::Universal,</span>
+<span class="ln">            Token::Hash(id) =&gt; Component::Id(id.clone()),</span>
+<span class="ln">            Token::Delim('.') =&gt; {</span>
+<span class="ln">                i += 1;</span>
+<span class="ln">                match tokens.get(i) {</span>
+<span class="ln">                    Some(Token::Ident(name)) =&gt; Component::Class(name.clone()),</span>
+<span class="ln">                    _ =&gt; return Err(&quot;class-name-expected&quot;.to_string()),</span>
+<span class="ln">                }</span>
+<span class="ln">            }</span>
+<span class="ln">            t =&gt; return Err(format!(&quot;unsupported-token ({})&quot;, show(t))),</span>
+<span class="ln">        };</span>
+<span class="ln">        i += 1;</span>
+<span class="ln">        if let Some(c) = pending.take() {</span>
+<span class="ln">            combinators.push(c);</span>
+<span class="ln">        }</span>
+<span class="ln">        if compounds.len() == combinators.len() {</span>
+<span class="ln">            compounds.push(CompoundSelector { components: Vec::new() });</span>
+<span class="ln">        }</span>
+<span class="ln">        compounds.last_mut().unwrap().components.push(component);</span>
+<span class="ln">    }</span>
+<span class="ln">    if compounds.is_empty() {</span>
+<span class="ln">        return Err(&quot;empty-selector&quot;.to_string());</span>
+<span class="ln">    }</span>
+<span class="ln">    let text = tokens</span>
+<span class="ln">        .iter()</span>
+<span class="ln">        .map(|t| match t {</span>
+<span class="ln">            Token::WhiteSpace =&gt; &quot; &quot;.to_string(),</span>
+<span class="ln">            Token::Ident(s) | Token::Hash(s) =&gt; s.clone(),</span>
+<span class="ln">            Token::Delim(c) =&gt; c.to_string(),</span>
+<span class="ln">            other =&gt; show(other),</span>
+<span class="ln">        })</span>
+<span class="ln">        .collect::&lt;String&gt;()</span>
+<span class="ln">        .trim()</span>
+<span class="ln">        .to_string();</span>
+<span class="ln">    Ok(Selector { compounds, combinators, text })</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl Selector {</span>
+<span class="ln">    /// 명시성: id → a, 클래스·속성·류 가상 클래스 → b, 요소 → c (`*` 는 세지 않는다)</span>
+<span class="ln">    pub fn specificity(&amp;self) -&gt; Specificity {</span>
+<span class="ln">        let mut s = Specificity { id_selectors: 0, class_like_selectors: 0, element_selectors: 0 };</span>
+<span class="ln">        for compound in &amp;self.compounds {</span>
+<span class="ln">            for c in &amp;compound.components {</span>
+<span class="ln">                match c {</span>
+<span class="ln">                    Component::Id(_) =&gt; s.id_selectors += 1,</span>
+<span class="ln">                    Component::Class(_) =&gt; s.class_like_selectors += 1,</span>
+<span class="ln">                    Component::Type(_) =&gt; s.element_selectors += 1,</span>
+<span class="ln">                    Component::Universal =&gt; {}</span>
+<span class="ln">                }</span>
+<span class="ln">            }</span>
+<span class="ln">        }</span>
+<span class="ln">        s</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre>
+    </details>
+    <details class="source" data-path="home/student/toybrowser/src/style/matching.rs">
+      <summary>pages/05-style.html <span class="muted src-lines" data-lines="28">28줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">&lt;!DOCTYPE html&gt;</span>
+<span class="ln">&lt;html lang=&quot;ko&quot;&gt;</span>
+<span class="ln">&lt;head&gt;</span>
+<span class="ln">&lt;meta charset=&quot;utf-8&quot;&gt;</span>
+<span class="ln">&lt;title&gt;05 스타일: 셀렉터 매칭과 캐스케이드&lt;/title&gt;</span>
+<span class="ln">&lt;style&gt;</span>
+<span class="ln">  /* 문서 안의 시트: --css 로 준 시트보다 먼저 온다 */</span>
+<span class="ln">  p { color: black }</span>
+<span class="ln">  .box { background-color: #4682b4; color: white; padding: 8px }</span>
+<span class="ln">&lt;/style&gt;</span>
+<span class="ln">&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;</span>
+<span class="ln">&lt;h1 id=&quot;main&quot; class=&quot;title&quot;&gt;05 스타일: 셀렉터 매칭과 캐스케이드&lt;/h1&gt;</span>
+<span class="ln"> </span>
+<span class="ln">&lt;div class=&quot;box&quot;&gt;</span>
+<span class="ln">  &lt;p&gt;상자 안의 문단. &lt;em&gt;강조&lt;/em&gt;도 상자의 글자색을 물려받는다.&lt;/p&gt;</span>
+<span class="ln">  &lt;p class=&quot;title&quot;&gt;제목 클래스를 가진 문단&lt;/p&gt;</span>
+<span class="ln">  &lt;p class=&quot;hidden&quot;&gt;display: none — 이 문단은 박스를 만들지 않는다.&lt;/p&gt;</span>
+<span class="ln">&lt;/div&gt;</span>
+<span class="ln"> </span>
+<span class="ln">&lt;p&gt;상자 밖의 문단&lt;/p&gt;</span>
+<span class="ln">&lt;p class=&quot;note&quot;&gt;메모: 여백 12px, 배경 #ffffe0&lt;/p&gt;</span>
+<span class="ln">&lt;ul&gt;</span>
+<span class="ln">  &lt;li&gt;항목 하나&lt;/li&gt;</span>
+<span class="ln">  &lt;li&gt;항목 둘&lt;/li&gt;</span>
+<span class="ln">&lt;/ul&gt;</span>
+<span class="ln">&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre>
+    </details>
+    </div>
+    <div class="ex-sources" data-ex="layout_boxes" hidden>
+    <details class="source" open data-path="home/student/toybrowser/src/layout/mod.rs">
+      <summary>src/layout/mod.rs <span class="muted src-lines" data-lines="159">159줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">//! 블록 레이아웃 — Servo `components/layout/flow/construct.rs`(박스 트리 구축)와 `flow/mod.rs`(블록 서식)의 축소판.</span>
+<span class="ln">//!</span>
+<span class="ln">//! DOM 요소 ↔ 박스는 1:1 이 아니다: `display: none` 인 요소는 박스를 만들지 않고, 텍스트 노드는</span>
+<span class="ln">//! 부모의 익명 박스가 된다. 여기서는 모든 박스를 블록으로 쌓는다(인라인·float·flex·table 은 없다).</span>
+<span class="ln"> </span>
+<span class="ln">use std::rc::Rc;</span>
+<span class="ln"> </span>
+<span class="ln">use crate::dom::{Dom, NodeData, NodeId};</span>
+<span class="ln">use crate::style::cascade::Display;</span>
+<span class="ln">use crate::style::{label, ComputedValues};</span>
+<span class="ln"> </span>
+<span class="ln">/// 글자 한 줄의 높이 = font-size × LINE_HEIGHT</span>
+<span class="ln">pub const LINE_HEIGHT: f32 = 1.4;</span>
+<span class="ln"> </span>
+<span class="ln">/// 글자 폭: 한글·한자 등은 1em, 그 밖의 글자는 0.5em, 공백은 0.3em 으로 잡는다 (글꼴이 없다).</span>
+<span class="ln">fn char_em(c: char) -&gt; f32 {</span>
+<span class="ln">    if c.is_whitespace() {</span>
+<span class="ln">        0.3</span>
+<span class="ln">    } else if c as u32 &gt;= 0x1100 {</span>
+<span class="ln">        1.0</span>
+<span class="ln">    } else {</span>
+<span class="ln">        0.5</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">#[derive(Debug, Clone)]</span>
+<span class="ln">pub enum BoxKind {</span>
+<span class="ln">    /// 블록 컨테이너: 자식 박스를 위에서 아래로 쌓는다</span>
+<span class="ln">    Block,</span>
+<span class="ln">    /// 글자 (익명 박스). Servo 의 텍스트 런에 해당.</span>
+<span class="ln">    Text(String),</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">#[derive(Debug)]</span>
+<span class="ln">pub struct BoxNode {</span>
+<span class="ln">    pub kind: BoxKind,</span>
+<span class="ln">    pub node: NodeId,</span>
+<span class="ln">    pub name: String,</span>
+<span class="ln">    pub style: Rc&lt;ComputedValues&gt;,</span>
+<span class="ln">    /// 포함 블록의 왼쪽 위 기준 (px)</span>
+<span class="ln">    pub x: f32,</span>
+<span class="ln">    pub y: f32,</span>
+<span class="ln">    pub width: f32,</span>
+<span class="ln">    pub height: f32,</span>
+<span class="ln">    pub children: Vec&lt;BoxNode&gt;,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl BoxNode {</span>
+<span class="ln">    pub fn dump(&amp;self, indent: usize) -&gt; String {</span>
+<span class="ln">        let pad = &quot; &quot;.repeat(indent * 2);</span>
+<span class="ln">        let mut out = match &amp;self.kind {</span>
+<span class="ln">            BoxKind::Block =&gt; format!(</span>
+<span class="ln">                &quot;{}block {:&lt;18} x={:&lt;5.0} y={:&lt;5.0} w={:&lt;5.0} h={:.0}\n&quot;,</span>
+<span class="ln">                pad, self.name, self.x, self.y, self.width, self.height</span>
+<span class="ln">            ),</span>
+<span class="ln">            BoxKind::Text(t) =&gt; {</span>
+<span class="ln">                let shown: String = t.chars().take(18).collect();</span>
+<span class="ln">                format!(</span>
+<span class="ln">                    &quot;{}text  {:&lt;18} x={:&lt;5.0} y={:&lt;5.0} w={:&lt;5.0} h={:.0}\n&quot;,</span>
+<span class="ln">                    pad, format!(&quot;\&quot;{}\&quot;&quot;, shown), self.x, self.y, self.width, self.height</span>
+<span class="ln">                )</span>
+<span class="ln">            }</span>
+<span class="ln">        };</span>
+<span class="ln">        for c in &amp;self.children {</span>
+<span class="ln">            out.push_str(&amp;c.dump(indent + 1));</span>
+<span class="ln">        }</span>
+<span class="ln">        out</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// DOM 에서 박스 트리를 만든다 (`FlowConstructor::construct`). 루트는 `html` 요소다.</span>
+<span class="ln">pub fn build_box_tree(dom: &amp;Dom) -&gt; Option&lt;BoxNode&gt; {</span>
+<span class="ln">    let root = dom.children(dom.document()).find(|c| dom.is_element(*c))?;</span>
+<span class="ln">    build_element(dom, root)</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">fn build_element(dom: &amp;Dom, node: NodeId) -&gt; Option&lt;BoxNode&gt; {</span>
+<span class="ln">    let e = dom.element(node)?;</span>
+<span class="ln">    let style = e.style.clone().unwrap_or_else(|| Rc::new(ComputedValues::initial()));</span>
+<span class="ln">    if style.display == Display::None {</span>
+<span class="ln">        // display: none: 이 요소와 자손은 박스를 만들지 않는다 (서브트리 전체가 사라진다)</span>
+<span class="ln">        return None;</span>
+<span class="ln">    }</span>
+<span class="ln">    let mut b = BoxNode {</span>
+<span class="ln">        kind: BoxKind::Block,</span>
+<span class="ln">        node,</span>
+<span class="ln">        name: label(dom, node),</span>
+<span class="ln">        style: style.clone(),</span>
+<span class="ln">        x: 0.0,</span>
+<span class="ln">        y: 0.0,</span>
+<span class="ln">        width: 0.0,</span>
+<span class="ln">        height: 0.0,</span>
+<span class="ln">        children: Vec::new(),</span>
+<span class="ln">    };</span>
+<span class="ln">    for child in dom.children(node) {</span>
+<span class="ln">        match dom.data(child) {</span>
+<span class="ln">            NodeData::Text(t) =&gt; {</span>
+<span class="ln">                let text = t.trim();</span>
+<span class="ln">                if !text.is_empty() {</span>
+<span class="ln">                    b.children.push(BoxNode {</span>
+<span class="ln">                        kind: BoxKind::Text(text.to_string()),</span>
+<span class="ln">                        node: child,</span>
+<span class="ln">                        name: &quot;text&quot;.to_string(),</span>
+<span class="ln">                        style: style.clone(),</span>
+<span class="ln">                        x: 0.0,</span>
+<span class="ln">                        y: 0.0,</span>
+<span class="ln">                        width: 0.0,</span>
+<span class="ln">                        height: 0.0,</span>
+<span class="ln">                        children: Vec::new(),</span>
+<span class="ln">                    });</span>
+<span class="ln">                }</span>
+<span class="ln">            }</span>
+<span class="ln">            NodeData::Element(_) =&gt; {</span>
+<span class="ln">                if let Some(c) = build_element(dom, child) {</span>
+<span class="ln">                    b.children.push(c);</span>
+<span class="ln">                }</span>
+<span class="ln">            }</span>
+<span class="ln">            _ =&gt; {}</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    Some(b)</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 블록 서식: 자식을 위에서 아래로 쌓고 자신의 높이를 정한다 (`assign_block_size`).</span>
+<span class="ln">/// 반환값은 콘텐츠 높이다. `x`·`y` 는 포함 블록의 왼쪽 위 기준, `width` 는 이용 가능한 폭.</span>
+<span class="ln">pub fn layout(b: &amp;mut BoxNode, x: f32, y: f32, width: f32) -&gt; f32 {</span>
+<span class="ln">    b.x = x;</span>
+<span class="ln">    b.y = y;</span>
+<span class="ln">    b.width = width;</span>
+<span class="ln">    let mut cursor = y;</span>
+<span class="ln">    for child in &amp;mut b.children {</span>
+<span class="ln">        match &amp;child.kind {</span>
+<span class="ln">            BoxKind::Text(_) =&gt; {</span>
+<span class="ln">                let (w, h) = text_size(child, width);</span>
+<span class="ln">                child.x = x;</span>
+<span class="ln">                child.y = cursor;</span>
+<span class="ln">                child.width = w;</span>
+<span class="ln">                child.height = h;</span>
+<span class="ln">                cursor += h;</span>
+<span class="ln">            }</span>
+<span class="ln">            BoxKind::Block =&gt; {</span>
+<span class="ln">                cursor += child.style.margin_top;</span>
+<span class="ln">                let h = layout(child, x, cursor, width);</span>
+<span class="ln">                cursor += h + child.style.margin_bottom;</span>
+<span class="ln">            }</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    b.height = cursor - y;</span>
+<span class="ln">    b.height</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 글자 박스의 크기: 폭이 모자라면 줄을 바꾼다 (`inline/layout.rs` 대신 글자 수로만 잡는다).</span>
+<span class="ln">fn text_size(b: &amp;BoxNode, available: f32) -&gt; (f32, f32) {</span>
+<span class="ln">    let BoxKind::Text(text) = &amp;b.kind else { return (0.0, 0.0) };</span>
+<span class="ln">    let em = b.style.font_size;</span>
+<span class="ln">    let total_px: f32 = text.chars().map(|c| char_em(c) * em).sum();</span>
+<span class="ln">    let lines = ((total_px / available).ceil() as usize).max(1);</span>
+<span class="ln">    (total_px.min(available), lines as f32 * em * LINE_HEIGHT)</span>
+<span class="ln">}</span></code></pre>
+    </details>
+    <details class="source" data-path="home/student/toybrowser/src/layout/mod.rs">
+      <summary>pages/05-style.html <span class="muted src-lines" data-lines="28">28줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">&lt;!DOCTYPE html&gt;</span>
+<span class="ln">&lt;html lang=&quot;ko&quot;&gt;</span>
+<span class="ln">&lt;head&gt;</span>
+<span class="ln">&lt;meta charset=&quot;utf-8&quot;&gt;</span>
+<span class="ln">&lt;title&gt;05 스타일: 셀렉터 매칭과 캐스케이드&lt;/title&gt;</span>
+<span class="ln">&lt;style&gt;</span>
+<span class="ln">  /* 문서 안의 시트: --css 로 준 시트보다 먼저 온다 */</span>
+<span class="ln">  p { color: black }</span>
+<span class="ln">  .box { background-color: #4682b4; color: white; padding: 8px }</span>
+<span class="ln">&lt;/style&gt;</span>
+<span class="ln">&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;</span>
+<span class="ln">&lt;h1 id=&quot;main&quot; class=&quot;title&quot;&gt;05 스타일: 셀렉터 매칭과 캐스케이드&lt;/h1&gt;</span>
+<span class="ln"> </span>
+<span class="ln">&lt;div class=&quot;box&quot;&gt;</span>
+<span class="ln">  &lt;p&gt;상자 안의 문단. &lt;em&gt;강조&lt;/em&gt;도 상자의 글자색을 물려받는다.&lt;/p&gt;</span>
+<span class="ln">  &lt;p class=&quot;title&quot;&gt;제목 클래스를 가진 문단&lt;/p&gt;</span>
+<span class="ln">  &lt;p class=&quot;hidden&quot;&gt;display: none — 이 문단은 박스를 만들지 않는다.&lt;/p&gt;</span>
+<span class="ln">&lt;/div&gt;</span>
+<span class="ln"> </span>
+<span class="ln">&lt;p&gt;상자 밖의 문단&lt;/p&gt;</span>
+<span class="ln">&lt;p class=&quot;note&quot;&gt;메모: 여백 12px, 배경 #ffffe0&lt;/p&gt;</span>
+<span class="ln">&lt;ul&gt;</span>
+<span class="ln">  &lt;li&gt;항목 하나&lt;/li&gt;</span>
+<span class="ln">  &lt;li&gt;항목 둘&lt;/li&gt;</span>
+<span class="ln">&lt;/ul&gt;</span>
+<span class="ln">&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre>
+    </details>
+    </div>
+    <div class="ex-sources" data-ex="paint_ascii" hidden>
+    <details class="source" open data-path="home/student/toybrowser/src/paint/mod.rs">
+      <summary>src/paint/mod.rs <span class="muted src-lines" data-lines="97">97줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">//! 페인트 — Servo `components/layout/display_list/`(디스플레이 리스트)와 WebRender `src/scene_building.rs`의 축소판.</span>
+<span class="ln">//!</span>
+<span class="ln">//! 여기서 &quot;프레임 버퍼&quot;는 터미널 글자 격자다. 한 글자가 8×14 px 을 덮는다. 배경은 밝기에 따라</span>
+<span class="ln">//! `#`(어두움) `+`(중간) `.`(밝음) 로 칠하고, 글자는 텍스트 박스의 글자를 그대로 놓는다.</span>
+<span class="ln">//! 겹침은 소스 순서대로 덮어쓴다(뒤에 그린 것이 앞에 온다) — 디스플레이 리스트의 순서 규칙이다.</span>
+<span class="ln"> </span>
+<span class="ln">use crate::layout::{BoxKind, BoxNode};</span>
+<span class="ln"> </span>
+<span class="ln">/// 한 글자 칸의 크기 (px)</span>
+<span class="ln">pub const CELL_W: f32 = 8.0;</span>
+<span class="ln">pub const CELL_H: f32 = 14.0;</span>
+<span class="ln"> </span>
+<span class="ln">pub struct Canvas {</span>
+<span class="ln">    pub cells: Vec&lt;Vec&lt;char&gt;&gt;,</span>
+<span class="ln">    pub cols: usize,</span>
+<span class="ln">    pub rows: usize,</span>
+<span class="ln">    /// 그린 항목의 수 (디스플레이 리스트의 항목 수에 해당)</span>
+<span class="ln">    pub items: usize,</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">impl Canvas {</span>
+<span class="ln">    pub fn new(width: f32, height: f32) -&gt; Canvas {</span>
+<span class="ln">        let cols = (width / CELL_W).ceil() as usize;</span>
+<span class="ln">        let rows = (height / CELL_H).ceil() as usize;</span>
+<span class="ln">        Canvas { cells: vec![vec![' '; cols]; rows], cols, rows, items: 0 }</span>
+<span class="ln">    }</span>
+<span class="ln"> </span>
+<span class="ln">    /// 사각형을 글자로 채운다 (`DisplayList` 의 사각형 항목 + WebRender 의 사각형 그리기).</span>
+<span class="ln">    pub fn fill_rect(&amp;mut self, x: f32, y: f32, w: f32, h: f32, glyph: char) {</span>
+<span class="ln">        self.items += 1;</span>
+<span class="ln">        let r0 = ((y / CELL_H).floor().max(0.0) as usize).min(self.rows);</span>
+<span class="ln">        let r1 = (((y + h) / CELL_H).ceil() as usize).min(self.rows);</span>
+<span class="ln">        let c0 = ((x / CELL_W).floor().max(0.0) as usize).min(self.cols);</span>
+<span class="ln">        let c1 = (((x + w) / CELL_W).ceil() as usize).min(self.cols);</span>
+<span class="ln">        for row in &amp;mut self.cells[r0..r1] {</span>
+<span class="ln">            for cell in &amp;mut row[c0..c1] {</span>
+<span class="ln">                *cell = glyph;</span>
+<span class="ln">            }</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln"> </span>
+<span class="ln">    /// 글자 하나를 놓는다. 격자 밖이면 무시한다.</span>
+<span class="ln">    pub fn put(&amp;mut self, col: usize, row: usize, ch: char, wide: bool) {</span>
+<span class="ln">        let Some(cell) = self.cells.get_mut(row).and_then(|r| r.get_mut(col)) else { return };</span>
+<span class="ln">        *cell = ch;</span>
+<span class="ln">        if wide {</span>
+<span class="ln">            if let Some(next) = self.cells.get_mut(row).and_then(|r| r.get_mut(col + 1)) {</span>
+<span class="ln">                *next = ' ';</span>
+<span class="ln">            }</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln"> </span>
+<span class="ln">    pub fn render(&amp;self) -&gt; String {</span>
+<span class="ln">        self.cells.iter().map(|r| r.iter().collect::&lt;String&gt;()).collect::&lt;Vec&lt;_&gt;&gt;().join(&quot;\n&quot;)</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">fn glyph_for(color: crate::style::cascade::Color) -&gt; char {</span>
+<span class="ln">    match color.luminance() {</span>
+<span class="ln">        0..=85 =&gt; '#',</span>
+<span class="ln">        86..=170 =&gt; '+',</span>
+<span class="ln">        _ =&gt; '.',</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">/// 박스 트리를 순회하며 화면에 그린다 (`build_display_list` → `SceneBuilder::build`).</span>
+<span class="ln">pub fn paint(b: &amp;BoxNode, canvas: &amp;mut Canvas) {</span>
+<span class="ln">    // 1) 배경</span>
+<span class="ln">    let bg = b.style.background_color;</span>
+<span class="ln">    if bg.a &gt; 0 &amp;&amp; b.width &gt; 0.0 &amp;&amp; b.height &gt; 0.0 {</span>
+<span class="ln">        canvas.fill_rect(b.x, b.y, b.width, b.height, glyph_for(bg));</span>
+<span class="ln">    }</span>
+<span class="ln">    // 2) 글자</span>
+<span class="ln">    if let BoxKind::Text(text) = &amp;b.kind {</span>
+<span class="ln">        let x0 = (b.x / CELL_W).round() as usize;</span>
+<span class="ln">        let right = ((b.x + b.width) / CELL_W).ceil() as usize;</span>
+<span class="ln">        let mut row = (b.y / CELL_H).round() as usize;</span>
+<span class="ln">        let mut col = x0;</span>
+<span class="ln">        for ch in text.chars() {</span>
+<span class="ln">            let wide = ch as u32 &gt;= 0x1100;</span>
+<span class="ln">            let w = if wide { 2 } else { 1 };</span>
+<span class="ln">            if col + w &gt; right {</span>
+<span class="ln">                row += 1;</span>
+<span class="ln">                col = x0;</span>
+<span class="ln">            }</span>
+<span class="ln">            if !ch.is_whitespace() {</span>
+<span class="ln">                canvas.put(col, row, ch, wide);</span>
+<span class="ln">                canvas.items += 1;</span>
+<span class="ln">            }</span>
+<span class="ln">            col += w;</span>
+<span class="ln">        }</span>
+<span class="ln">    }</span>
+<span class="ln">    // 3) 자식: 소스 순서대로</span>
+<span class="ln">    for c in &amp;b.children {</span>
+<span class="ln">        paint(c, canvas);</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre>
+    </details>
+    <details class="source" data-path="home/student/toybrowser/src/paint/mod.rs">
+      <summary>pages/05-style.html <span class="muted src-lines" data-lines="28">28줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <pre class="code"><code><span class="ln">&lt;!DOCTYPE html&gt;</span>
+<span class="ln">&lt;html lang=&quot;ko&quot;&gt;</span>
+<span class="ln">&lt;head&gt;</span>
+<span class="ln">&lt;meta charset=&quot;utf-8&quot;&gt;</span>
+<span class="ln">&lt;title&gt;05 스타일: 셀렉터 매칭과 캐스케이드&lt;/title&gt;</span>
+<span class="ln">&lt;style&gt;</span>
+<span class="ln">  /* 문서 안의 시트: --css 로 준 시트보다 먼저 온다 */</span>
+<span class="ln">  p { color: black }</span>
+<span class="ln">  .box { background-color: #4682b4; color: white; padding: 8px }</span>
+<span class="ln">&lt;/style&gt;</span>
+<span class="ln">&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;</span>
+<span class="ln">&lt;h1 id=&quot;main&quot; class=&quot;title&quot;&gt;05 스타일: 셀렉터 매칭과 캐스케이드&lt;/h1&gt;</span>
+<span class="ln"> </span>
+<span class="ln">&lt;div class=&quot;box&quot;&gt;</span>
+<span class="ln">  &lt;p&gt;상자 안의 문단. &lt;em&gt;강조&lt;/em&gt;도 상자의 글자색을 물려받는다.&lt;/p&gt;</span>
+<span class="ln">  &lt;p class=&quot;title&quot;&gt;제목 클래스를 가진 문단&lt;/p&gt;</span>
+<span class="ln">  &lt;p class=&quot;hidden&quot;&gt;display: none — 이 문단은 박스를 만들지 않는다.&lt;/p&gt;</span>
+<span class="ln">&lt;/div&gt;</span>
+<span class="ln"> </span>
+<span class="ln">&lt;p&gt;상자 밖의 문단&lt;/p&gt;</span>
+<span class="ln">&lt;p class=&quot;note&quot;&gt;메모: 여백 12px, 배경 #ffffe0&lt;/p&gt;</span>
+<span class="ln">&lt;ul&gt;</span>
+<span class="ln">  &lt;li&gt;항목 하나&lt;/li&gt;</span>
+<span class="ln">  &lt;li&gt;항목 둘&lt;/li&gt;</span>
+<span class="ln">&lt;/ul&gt;</span>
+<span class="ln">&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre>
+    </details>
+    </div>
+  </section>
+    <section class="analysis" id="analysis-style">
+      <h2>소스 분석 — Stylo 의 셀렉터 매칭과 캐스케이드</h2>
+      <div class="analysis-intro"><p>Stylo(commit 53f67a4)의 <code>selectors/matching.rs</code>, <code>selectors/parser.rs</code>, <code>style/stylist.rs</code>, <code>style/properties/cascade.rs</code> 를 읽는다. 질문: 셀렉터를 오른쪽부터 읽는 이유는 무엇이고, 요소에 맞는 선언들은 어떻게 모이며, 이긴 선언은 어떻게 계산된 값이 되는가. 장난감의 <code>matching.rs</code>·<code>cascade.rs</code> 와 나란히 읽으면 좋다.</p></div>
+      <article class="read">
+        <div class="read-head">
+          <span class="read-n">1</span>
+          <h3>matches_selector: 매칭의 공개 입구와 세 값의 논리</h3>
+          <a class="read-where" href="#src=stylo/selectors/matching.rs:259" title="소스 뷰어에서 열기"><code>stylo/selectors/matching.rs</code> 259–281 ↗</a>
+          <span class="read-syms"><a href="#sym=matches_selector"><code>matches_selector</code></a><a href="#sym=matches_selector_kleene"><code>matches_selector_kleene</code></a></span>
+        </div>
+        <div class="read-text"><p>공개 함수는 내부 함수 <code>matches_selector_kleene</code> 를 부르고 그 결과를 참·거짓으로 바꾼다. <em>Kleene</em> 이라는 이름은 세 값(참·거짓·모름)의 논리다 — <code>:hover</code> 같은 상태에 의존하는 가상 클래스는 다른 요소의 상태를 바꾸는 도중에는 답을 알 수 없어 <code>Unknown</code> 이 될 수 있다. 장난감은 상태 가상 클래스가 없으니 <code>bool</code> 로 충분하다.</p></div>
+        <details class="read-excerpt" open>
+          <summary>원본 발췌 259–281 · 23줄</summary>
+          <pre class="code excerpt" data-src="stylo/selectors/matching.rs" data-from="259" data-to="281"><code><span class="ln" data-n="259">pub fn matches_selector&lt;E&gt;(</span>
+<span class="ln" data-n="260">    selector: &amp;Selector&lt;E::Impl&gt;,</span>
+<span class="ln" data-n="261">    offset: usize,</span>
+<span class="ln" data-n="262">    hashes: Option&lt;&amp;AncestorHashes&gt;,</span>
+<span class="ln" data-n="263">    element: E,</span>
+<span class="ln" data-n="264">    context: &amp;mut MatchingContext&lt;E::Impl&gt;,</span>
+<span class="ln" data-n="265">) -&gt; bool</span>
+<span class="ln" data-n="266">where</span>
+<span class="ln" data-n="267">    E: Element,</span>
+<span class="ln" data-n="268">{</span>
+<span class="ln" data-n="269">    let result = matches_selector_kleene(selector, offset, hashes, element, context);</span>
+<span class="ln" data-n="270">    if cfg!(debug_assertions) &amp;&amp; result == KleeneValue::Unknown {</span>
+<span class="ln" data-n="271">        debug_assert!(</span>
+<span class="ln" data-n="272">            context</span>
+<span class="ln" data-n="273">                .matching_for_invalidation_comparison()</span>
+<span class="ln" data-n="274">                .unwrap_or(false),</span>
+<span class="ln" data-n="275">            &quot;How did we return unknown?&quot;</span>
+<span class="ln" data-n="276">        );</span>
+<span class="ln" data-n="277">    }</span>
+<span class="ln" data-n="278">    result.to_bool(true)</span>
+<span class="ln" data-n="279">}</span>
+<span class="ln" data-n="280"> </span>
+<span class="ln" data-n="281">/// Same as matches_selector, but returns the Kleene value as-is.</span></code></pre>
+        </details>
+      </article>
+      <article class="read">
+        <div class="read-head">
+          <span class="read-n">2</span>
+          <h3>matches_complex_selector_internal: 오른쪽 복합 셀렉터부터</h3>
+          <a class="read-where" href="#src=stylo/selectors/matching.rs:843" title="소스 뷰어에서 열기"><code>stylo/selectors/matching.rs</code> 843–868 ↗</a>
+          <span class="read-syms"><a href="#sym=matches_complex_selector_internal"><code>matches_complex_selector_internal</code></a><a href="#sym=next_sequence"><code>next_sequence</code></a><a href="#sym=matches_compound_selector"><code>matches_compound_selector</code></a></span>
+        </div>
+        <div class="read-text"><p>반복자(<code>SelectorIter</code>)에서 맨 오른쪽 복합 셀렉터를 먼저 맞춘다(<code>matches_compound_selector</code>). 결합자가 더 없으면 그 결과가 전체 결과다 — 대부분의 요소는 여기서 끝난다. 결합자가 있으면 <code>next_sequence</code> 로 그것을 꺼내고, 자손 결합자면 조상을 하나씩 올라가며(재귀 호출로) 다음 복합 셀렉터를 찾는다. 반환값 <code>NotMatchedAndRestartFromClosestLaterSibling</code> 은 형제 결합자 최적화를 위한 것이다.</p></div>
+        <details class="read-excerpt" open>
+          <summary>원본 발췌 843–868 · 26줄</summary>
+          <pre class="code excerpt" data-src="stylo/selectors/matching.rs" data-from="843" data-to="868"><code><span class="ln" data-n="843">fn matches_complex_selector_internal&lt;E&gt;(</span>
+<span class="ln" data-n="844">    mut selector_iter: SelectorIter&lt;E::Impl&gt;,</span>
+<span class="ln" data-n="845">    mut element: E,</span>
+<span class="ln" data-n="846">    context: &amp;mut MatchingContext&lt;E::Impl&gt;,</span>
+<span class="ln" data-n="847">    mut rightmost: SubjectOrPseudoElement,</span>
+<span class="ln" data-n="848">) -&gt; SelectorMatchingResult</span>
+<span class="ln" data-n="849">where</span>
+<span class="ln" data-n="850">    E: Element,</span>
+<span class="ln" data-n="851">{</span>
+<span class="ln" data-n="852">    debug!(</span>
+<span class="ln" data-n="853">        &quot;Matching complex selector {:?} for {:?}&quot;,</span>
+<span class="ln" data-n="854">        selector_iter, element</span>
+<span class="ln" data-n="855">    );</span>
+<span class="ln" data-n="856"> </span>
+<span class="ln" data-n="857">    let matches_compound_selector =</span>
+<span class="ln" data-n="858">        matches_compound_selector(&amp;mut selector_iter, element, context, rightmost);</span>
+<span class="ln" data-n="859"> </span>
+<span class="ln" data-n="860">    let Some(combinator) = selector_iter.next_sequence() else {</span>
+<span class="ln" data-n="861">        return match matches_compound_selector {</span>
+<span class="ln" data-n="862">            KleeneValue::True =&gt; SelectorMatchingResult::Matched,</span>
+<span class="ln" data-n="863">            KleeneValue::Unknown =&gt; SelectorMatchingResult::Unknown,</span>
+<span class="ln" data-n="864">            KleeneValue::False =&gt; {</span>
+<span class="ln" data-n="865">                SelectorMatchingResult::NotMatchedAndRestartFromClosestLaterSibling</span>
+<span class="ln" data-n="866">            },</span>
+<span class="ln" data-n="867">        };</span>
+<span class="ln" data-n="868">    };</span></code></pre>
+        </details>
+      </article>
+      <article class="read">
+        <div class="read-head">
+          <span class="read-n">3</span>
+          <h3>SelectorIter::next_sequence: 결합자를 하나씩 내어 주기</h3>
+          <a class="read-where" href="#src=stylo/selectors/parser.rs:1502" title="소스 뷰어에서 열기"><code>stylo/selectors/parser.rs</code> 1502–1504 ↗</a>
+          <span class="read-syms"><a href="#sym=next_sequence"><code>next_sequence</code></a></span>
+        </div>
+        <div class="read-text"><p>Stylo 의 셀렉터는 복합 셀렉터와 결합자가 한 줄로 이어진 평평한 목록이라, 반복자는 단순 선택자를 다 소비한 뒤에야 결합자를 내어 준다(<code>next_combinator.take()</code>). 장난감은 결합자를 아예 따로 마련한 벡터에 두어 이런 상태 기계가 필요 없게 했다 — 데이터 모양이 코드 모양을 정하는 예다.</p></div>
+        <details class="read-excerpt">
+          <summary>원본 발췌 1502–1504 · 3줄</summary>
+          <pre class="code excerpt" data-src="stylo/selectors/parser.rs" data-from="1502" data-to="1504"><code><span class="ln" data-n="1502">    pub fn next_sequence(&amp;mut self) -&gt; Option&lt;Combinator&gt; {</span>
+<span class="ln" data-n="1503">        self.next_combinator.take()</span>
+<span class="ln" data-n="1504">    }</span></code></pre>
+        </details>
+      </article>
+      <article class="read">
+        <div class="read-head">
+          <span class="read-n">4</span>
+          <h3>push_applicable_declarations: 요소에 맞는 선언을 규칙 순서로 모은다</h3>
+          <a class="read-where" href="#src=stylo/style/stylist.rs:1744" title="소스 뷰어에서 열기"><code>stylo/style/stylist.rs</code> 1744–1760 ↗</a>
+          <span class="read-syms"><a href="#sym=push_applicable_declarations"><code>push_applicable_declarations</code></a></span>
+        </div>
+        <div class="read-text"><p>Stylist 의 이 메서드가 요소 하나에 대해 매칭을 돈다. 규칙은 미리 해시 목록(<code>SelectorMap</code>)에 나뉘어 있고, 후보를 거른 뒤 <code>matches_selector</code> 로 확정하여 이긴 규칙의 선언을 <em>캐스케이드 순서대로</em> 쌓는다. 스타일시트 원천·중요도·명시성·소스 순서가 여기서 이미 순서로 굳어진다. 장난감의 <code>style_document</code> 안의 <code>for … in rules</code> 반복이 같은 일을 하는 가장 단순한 형태다.</p></div>
+        <details class="read-excerpt">
+          <summary>원본 발췌 1744–1760 · 17줄</summary>
+          <pre class="code excerpt" data-src="stylo/style/stylist.rs" data-from="1744" data-to="1760"><code><span class="ln" data-n="1744">    pub fn push_applicable_declarations&lt;'a, E&gt;(</span>
+<span class="ln" data-n="1745">        &amp;'a self,</span>
+<span class="ln" data-n="1746">        element: E,</span>
+<span class="ln" data-n="1747">        pseudo_element: Option&lt;&amp;PseudoElement&gt;,</span>
+<span class="ln" data-n="1748">        style_attribute: Option&lt;ArcBorrow&lt;'a, Locked&lt;PropertyDeclarationBlock&gt;&gt;&gt;,</span>
+<span class="ln" data-n="1749">        smil_override: Option&lt;ArcBorrow&lt;'a, Locked&lt;PropertyDeclarationBlock&gt;&gt;&gt;,</span>
+<span class="ln" data-n="1750">        animation_declarations: &amp;'a AnimationDeclarations,</span>
+<span class="ln" data-n="1751">        rule_inclusion: RuleInclusion,</span>
+<span class="ln" data-n="1752">        applicable_declarations: &amp;mut ApplicableDeclarationList&lt;'a&gt;,</span>
+<span class="ln" data-n="1753">        context: &amp;mut MatchingContext&lt;E::Impl&gt;,</span>
+<span class="ln" data-n="1754">    ) where</span>
+<span class="ln" data-n="1755">        E: TElement + 'a,</span>
+<span class="ln" data-n="1756">    {</span>
+<span class="ln" data-n="1757">        let mut cur = element;</span>
+<span class="ln" data-n="1758">        let mut pseudos = SmallVec::&lt;[_; 2]&gt;::new();</span>
+<span class="ln" data-n="1759">        if let Some(pseudo) = pseudo_element {</span>
+<span class="ln" data-n="1760">            pseudos.push(pseudo.clone());</span></code></pre>
+        </details>
+      </article>
+      <article class="read">
+        <div class="read-head">
+          <span class="read-n">5</span>
+          <h3>cascade: 규칙 노드에서 계산된 스타일 하나로</h3>
+          <a class="read-where" href="#src=stylo/style/properties/cascade.rs:81" title="소스 뷰어에서 열기"><code>stylo/style/properties/cascade.rs</code> 81–108 ↗</a>
+          <span class="read-syms"><a href="#sym=cascade"><code>cascade</code></a><a href="#sym=cascade_rules"><code>cascade_rules</code></a><a href="#sym=apply_declarations"><code>apply_declarations</code></a></span>
+        </div>
+        <div class="read-text"><p>입력을 보면 이 함수가 무엇을 조합하는지 알 수 있다: 규칙 트리의 한 노드(<code>StrongRuleNode</code>), 부모의 계산된 스타일, 그리고 캐시(<code>RuleCache</code>). 즉 계산된 스타일은 (맞은 규칙 목록, 부모 스타일)의 함수고, 그래서 같은 규칙 목록을 가진 요소끼리 결과를 공유할 수 있다. 본문은 <code>cascade_rules</code> 와 <code>apply_declarations</code> 의 두 단계다(슬라이드 17장).</p></div>
+        <details class="read-excerpt" open>
+          <summary>원본 발췌 81–108 · 28줄</summary>
+          <pre class="code excerpt" data-src="stylo/style/properties/cascade.rs" data-from="81" data-to="108"><code><span class="ln" data-n="81">pub fn cascade&lt;E&gt;(</span>
+<span class="ln" data-n="82">    stylist: &amp;Stylist,</span>
+<span class="ln" data-n="83">    pseudo: Option&lt;&amp;PseudoElement&gt;,</span>
+<span class="ln" data-n="84">    rule_node: &amp;StrongRuleNode,</span>
+<span class="ln" data-n="85">    guards: &amp;StylesheetGuards,</span>
+<span class="ln" data-n="86">    parent_style: Option&lt;&amp;ComputedValues&gt;,</span>
+<span class="ln" data-n="87">    layout_parent_style: Option&lt;&amp;ComputedValues&gt;,</span>
+<span class="ln" data-n="88">    first_line_reparenting: FirstLineReparenting,</span>
+<span class="ln" data-n="89">    try_tactic: &amp;PositionTryFallbacksTryTactic,</span>
+<span class="ln" data-n="90">    visited_rules: Option&lt;&amp;StrongRuleNode&gt;,</span>
+<span class="ln" data-n="91">    cascade_input_flags: ComputedValueFlags,</span>
+<span class="ln" data-n="92">    included_cascade_flags: RuleCascadeFlags,</span>
+<span class="ln" data-n="93">    rule_cache: Option&lt;&amp;RuleCache&gt;,</span>
+<span class="ln" data-n="94">    rule_cache_conditions: &amp;mut RuleCacheConditions,</span>
+<span class="ln" data-n="95">    element: Option&lt;E&gt;,</span>
+<span class="ln" data-n="96">    tree_counting_caches: &amp;mut TreeCountingCaches,</span>
+<span class="ln" data-n="97">) -&gt; Arc&lt;ComputedValues&gt;</span>
+<span class="ln" data-n="98">where</span>
+<span class="ln" data-n="99">    E: TElement,</span>
+<span class="ln" data-n="100">{</span>
+<span class="ln" data-n="101">    cascade_rules(</span>
+<span class="ln" data-n="102">        stylist,</span>
+<span class="ln" data-n="103">        pseudo,</span>
+<span class="ln" data-n="104">        rule_node,</span>
+<span class="ln" data-n="105">        guards,</span>
+<span class="ln" data-n="106">        parent_style,</span>
+<span class="ln" data-n="107">        layout_parent_style,</span>
+<span class="ln" data-n="108">        first_line_reparenting,</span></code></pre>
+        </details>
+      </article>
+    </section>
+    <article class="notes" id="notes-style">
+      <h2 class="notes-title">셀렉터 매칭과 스타일</h2>
+<h2>스타일: 맞는 규칙 찾기, 이긴 선언 고르기, 물려주기</h2>
+<p>스타일 계산은 세 단계다. <strong>매칭</strong>은 요소마다 맞는 규칙을 모으고, <strong>캐스케이드</strong>는 같은
+프로퍼티에 여러 선언이 있을 때 이긴 것을 정하고, <strong>상속</strong>은 부모의 계산된 값을 자식에게 물려준다.
+Stylo 는 이것을 문서 전체를 한 번 내려가며 한다(<code>traverse_dom</code>).</p>
+
+<h3>셀렉터는 오른쪽부터 읽는다</h3>
+<p><code>div.menu &gt; p.note</code> 는 사람이 왼쪽부터 읽지만 엔진은 요소(맨 오른쪽 <code>p.note</code>)에서 시작해 위로
+올라간다. 이유는 효율이다: 대부분의 요소는 맨 오른쪽 복합 셀렉터에서 이미 탈락하므로 조상을 전혀 보지 않아도 된다.
+Stylo 의 <code>matches_selector</code> → <code>matches_complex_selector_internal</code> 이 그 순서고, <code>SelectorIter::next_sequence</code> 가
+"결합자 하나와 그 왼쪽 복합 셀렉터"를 차례로 내어 준다. 장난감의 <code>matches_selector</code> 도 같다:
+<code>compounds[0]</code> 이 주어진 요소에 맞는 복합 셀렉터다.</p>
+<p>장난감이 없는 것: 가상 클래스·가상 요소, 속성 셀렉터, 형제 결합자, <code>:is()</code>. 그리고 Stylo 의 진짜 성능 비결인
+규칙 해시 목록(<code>SelectorMap</code>), 조상 블룸 필터(<code>bloom.rs</code>), 스타일 공유. 장난감은 모든 요소에 모든 규칙을
+대보는 가장 단순한 방식이다 — 문서가 작아서 충분하다.</p>
+
+<h3>명시성과 소스 순서</h3>
+<p>명시성은 (a, b, c) = (id 셀렉터 수, 클래스·속성·류 가상 클래스 수, 요소 셀렉터 수)다. <code>h1#main.title</code> 에는
+<code>h1</code> (0,0,1) 과 <code>.title</code> (0,1,0) 이 맞고, b 자리에서 <code>.title</code> 이 이긴다. 명시성이 같으면
+<strong>소스 순서</strong>가 기준이고, 그 앞에 <strong>중요도</strong>(<code>!important</code>)가 있으며, 그 앞에 <strong>원천</strong>
+(UA · 사용자 · 저자)이 있다. 실습의 <code>p</code> 는 여러 규칙이 맞지만 <code>navy !important</code> 가 나머지를 전부 이긴다.</p>
+
+<h3>캐스케이드는 "고르기"가 아니라 "덮어쓰기"다</h3>
+<p>장난감의 <code>cascade</code> 는 낮은 순위부터 차례로 값을 덮어쓴다. 순위가 (중요도, 명시성, 순서)로 정렬되어 있으니
+마지막에 쓴 것이 이긴다. Stylo 는 프로퍼티가 수백 개라 그렇게 하지 않는다: 각 프로퍼티마다 이긴 선언 하나를 고르고
+(<code>apply_declarations</code>), 그 결과를 규칙 트리의 경로로 공유한다 — 같은 규칙 목록을 가진 요소들이 계산 결과를
+나눠 쓴다(슬라이드 17장).</p>
+
+<h3>상속: 부모의 계산된 값</h3>
+<p>프로퍼티는 상속되는 것(<code>color</code>, <code>font-size</code>, <code>text-align</code> …)과 그렇지 않은 것
+(<code>display</code>, <code>margin</code>, <code>background-color</code> …)으로 나뉜다. 상속되는 것은 부모의
+<em>계산된 값</em>에서 시작하고, 나머지는 초기값에서 시작한다. 그래서 요소는 반드시 부모 다음에 와야 한다.
+실습의 <code>em</code> 은 맞는 규칙이 하나도 없지만 글자색 navy 다 — 부모 <code>p</code> 에게서 물려받은 것이다.
+Stylo 는 이 구분을 <code>longhands.toml</code> 의 <code>inherited</code> 로 적고 계산된 구조체를 생성한다(슬라이드 15장).</p>
+
+<h3>그 다음: 레이아웃과 페인트 맛보기</h3>
+<p>스타일이 끝나면 Servo 는 박스 트리를 만들고(<code>layout/flow/construct.rs</code>), 블록·인라인 서식으로 위치와 크기를
+정하고, 디스플레이 리스트를 만들어 WebRender 에 넘긴다(슬라이드 19·20장). 장난감의 <code>layout</code> 은 블록 쌓기만,
+<code>paint</code> 는 글자 격자에 그리기만 한다. 여기서 확인할 것은 <code>display: none</code> 인 요소가 박스 단계에서
+사라진다는 점이다 — 스타일의 결과가 레이아웃의 입력 모양을 정한다.</p>
+
+<h3>직접 해 보기</h3>
+<ul>
+ <li><code>../pages/04-style.css</code> 에서 <code>.title</code> 을 <code>div .title</code> 로 바꿔 명시성이 (0,2,0) 로 오르는 것을 확인하라.</li>
+ <li><code>style/cascade.rs</code> 의 <code>inherit_from</code> 에서 <code>font_size: parent.font_size</code> 줄을 지우면 <code>em</code> 의 글꼴 크기가 어떻게 되는가?</li>
+</ul>
+<p>원본 소스는 아래 <a href="#analysis-style">소스 분석</a>에서 줄 번호와 함께 읽는다.</p>
+    </article>
+  </div>
+  <div id="code-modal" hidden>
+    <div class="code-win" role="dialog" aria-modal="true" aria-label="소스 뷰어">
+      <div class="term-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span id="code-title">src/</span>
+        <span id="code-meta"></span>
+        <button id="code-close" class="ghost-btn" type="button" aria-label="닫기">✕ 닫기</button>
+      </div>
+      <div class="code-main">
+        <div id="code-scroll"><pre id="code-body"></pre></div>
+        <aside id="sym-panel" hidden>
+          <header><b id="sym-name"></b><button id="sym-close" class="ghost-btn" type="button" aria-label="닫기">✕</button></header>
+          <div id="sym-body"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <script src="../js/lab.js"></script>
+  <script src="../js/codeview.js"></script>
+</body>
+</html>

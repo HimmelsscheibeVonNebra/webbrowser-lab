@@ -1,0 +1,55 @@
+{
+  "id": "webbrowser-lab",
+  "site": "Browser Lab",
+  "langs": ["ko"],
+  "eyebrow": { "ko": "웹브라우저 소스코드 분석 · Servo 0.8.0 개발 중 · Rust 1.97.1" },
+  "headline": { "ko": "브라우저 안에서 작은 브라우저를 만들며 읽는 Servo" },
+  "lead": { "ko": "설치할 것이 없습니다. 페이지를 열면 브라우저 안의 가상 머신이 작은 Linux를 띄우고, 그 안에서 Rust로 장난감 브라우저를 한 단계씩 빌드합니다. 토큰화 → 트리 빌딩 → CSS 파싱 → 셀렉터 매칭 → 스타일 → 레이아웃 → 페인트. 각 단계 아래에서 Servo와 그것이 가져오는 부품(html5ever, cssparser, Stylo, taffy, WebRender, SpiderMonkey)의 실제 소스를 줄 번호와 함께 읽습니다." },
+  "heroTerm": {
+    "host": "student@webbrowser-lab",
+    "lines": [
+      { "cmd": "cargo run --quiet -- tokens pages/01-tokens.html", "out": ["Doctype html \"\" \"\"", "StartTag html", "StartTag head", "StartTag meta charset=\"utf-8\"", "…"] },
+      { "cmd": "", "out": [] }
+    ]
+  },
+  "hubMachine": false,
+  "howto": [
+    { "title": { "ko": "장 고르기" }, "text": { "ko": "위쪽 메뉴나 아래 카드에서 읽을 층을 고릅니다. 장 페이지 하나가 가상 머신 한 대이고(부팅 5–10초), 그 장의 예제가 모두 같은 머신에 들어 있습니다." } },
+    { "title": { "ko": "예제 고르고 ▶ 누르기" }, "text": { "ko": "예제를 고르면 같은 머신에서 그 예제의 디렉터리로 이동합니다. ▶ 버튼을 누르면 단계의 명령이 터미널에 입력되고, 직접 입력할 수도 있습니다. 예제 코드를 그대로 두면 <code>cargo run</code>은 1–2초에 끝납니다." } },
+    { "title": { "ko": "소스 분석 읽기" }, "text": { "ko": "터미널 아래 ‘소스 분석’에서 예제가 지나간 경로(토큰화, 트리 구성, CSS 파싱, 스타일 계산)를 html5ever·cssparser·Servo style의 원본에서 읽습니다. <code>파일:줄</code>을 누르면 소스 뷰어가 열리고, 식별자를 누르면 정의·사용 위치가 나열됩니다." } }
+  ],
+  "tip": { "ko": "장 페이지를 열면 브라우저가 Rust 툴체인(압축 상태 약 85 MB)을 조각 단위로 내려받습니다 — 대부분은 부팅하는 동안, 나머지는 처음 <code>cargo</code> 를 쓸 때입니다. 예제 코드를 그대로 두면 <code>cargo run</code> 은 1–2초에 끝납니다. 소스를 고치면 에뮬레이터 안에서 진짜로 다시 컴파일하므로 4~5분 걸립니다. 단계의 ‘오래 걸림’ 안내를 보고 프롬프트가 돌아올 때까지 기다리세요." },
+  "machine": {
+    "memoryMb": 512,
+    "vgaMemoryMb": 2,
+    "display": "serial",
+    "kernel": "images/bzImage",
+    "initrd": "images/rootfs.cpio.gz",
+    "cmdline": "console=ttyS0 rdinit=/init loglevel=1",
+    "dirArg": "lab.dir={dir}",
+    "home": "/home/student",
+    "cd": "cd ~/{dir}",
+    "filesystem": { "basefs": "images/9p/fs.json", "baseurl": "images/9p/base/" },
+    "ready": "Browser Lab -- ",
+    "prompt": "student@webbrowser-lab:[^\\n]*\\$ $",
+    "termBar": "student@webbrowser-lab",
+    "bootSeconds": "5–10",
+    "term": { "cols": 100, "rows": 30 }
+  },
+  "hint": { "ko": "편집기는 <code>nano</code>입니다. 예제 코드는 <code>~/toybrowser</code>, 문서와 스타일시트는 <code>~/pages</code>에 있습니다." },
+  "theme": {
+    "logoBg": "#2f6ea8",
+    "logoFg": "#ffd43b",
+    "accent": "#2f6ea8",
+    "accentStrong": "#245a8c",
+    "accentSoft": "#e6eef7",
+    "accentText": "#ffffff",
+    "mark": "#ffd43b",
+    "dark-accent": "#6fa8e6",
+    "dark-accentStrong": "#8dbbee",
+    "dark-accentSoft": "#1d2a3a",
+    "dark-accentText": "#0d1520"
+  },
+  "source": { "label": { "ko": "소스 분석" }, "title": { "ko": "Servo와 그 부품의 원본 소스" } },
+  "courseDirs": ["course"]
+}

@@ -1,0 +1,47 @@
+{
+ "class": "style",
+ "title": "셀렉터 매칭과 스타일",
+ "summary": "DOM 의 모든 요소에 맞는 규칙을 찾고(매칭), 이긴 선언을 골라(캐스케이드) 계산된 스타일을 만든 뒤, 블록 레이아웃과 글자 화면까지 내려간다. Stylo 의 셀렉터·매칭·캐스케이드를 읽는다. (슬라이드 16장, 17장, 19·20장)",
+ "examples": [
+  {
+   "name": "style_match",
+   "source": "toybrowser/src/style/matching.rs",
+   "guestPath": "home/student/toybrowser/src/style/matching.rs",
+   "dir": "toybrowser",
+   "also": ["toybrowser/src/style/cascade.rs", "toybrowser/src/style/selector.rs", "pages/05-style.html"],
+   "summary": "요소마다 맞은 규칙과 계산된 스타일을 찍는다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | sed -n '/^h1#main.title/,/^em/p' | cut -c1-120", "note": "h1#main.title 에는 h1 (0,0,1) 보다 .title (0,1,0) 이 이겨 글자색이 #4682b4 다. p 는 !important 때문에 #000080(navy) 다." },
+    { "cmd": "cargo run --quiet -- style ../pages/05-style.html --css ../pages/04-style.css | grep -B3 'display: none' | tail -4 | cut -c1-120", "note": "p.hidden 은 .hidden 규칙으로 display: none 이 된다. 위의 em 에는 맞는 규칙이 없어도 글자색 navy 를 부모(p)에게서 물려받았다 — 상속." }
+   ],
+   "expect": ["#4682b4", "specificity (0,1,0)", "display: none", "#000080"],
+   "notes": "규칙 번호(#N)는 스타일시트 전체에서 나온 순서다. UA 시트 → &lt;style&gt; → --css 파일 순서이며, 같은 명시성이면 나중이 이긴다."
+  },
+  {
+   "name": "layout_boxes",
+   "source": "toybrowser/src/layout/mod.rs",
+   "guestPath": "home/student/toybrowser/src/layout/mod.rs",
+   "dir": "toybrowser",
+   "also": ["pages/05-style.html"],
+   "summary": "DOM 에서 박스 트리를 만들고 블록 서식으로 위치와 크기를 정한다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- layout ../pages/05-style.html --css ../pages/04-style.css --width 200 | tail -16", "note": "display: none 인 p.hidden 은 박스가 없다. .note 의 margin-top 12px 만큼 y 가 밀려 있다." }
+   ],
+   "expect": ["viewport width 200 px"],
+   "notes": "이 장난감의 레이아웃은 블록 쌓기만 한다. 인라인·float·flex·table 은 없다(Servo 5부)."
+  },
+  {
+   "name": "paint_ascii",
+   "source": "toybrowser/src/paint/mod.rs",
+   "guestPath": "home/student/toybrowser/src/paint/mod.rs",
+   "dir": "toybrowser",
+   "also": ["pages/05-style.html"],
+   "summary": "박스를 글자 격자(한 글자 = 8×14px)에 그린다",
+   "steps": [
+    { "cmd": "cargo run --quiet -- paint ../pages/05-style.html --css ../pages/04-style.css --width 160", "note": "+ 는 어두운 배경(#4682b4), . 은 밝은 배경(#ffffe0). 배경을 먼저, 글자를 나중에, 자식을 소스 순서대로 그린다." }
+   ],
+   "expect": ["painted items"],
+   "notes": "Servo 는 여기서 디스플레이 리스트를 만들어 WebRender 에 넘기고, WebRender 이 GPU 명령으로 바꾼다(슬라이드 26·28장)."
+  }
+ ]
+}

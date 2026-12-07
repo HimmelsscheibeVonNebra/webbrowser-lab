@@ -1,0 +1,23 @@
+/* 04 · CSS 파싱: 주석은 토큰이 되지 않고, 모르는 것은 그것만 버린다. */
+body {
+  margin: 0;
+  color: #333;              /* 3자리 16진수 */
+  font-size: 16px
+}
+h1, .title {
+  color: rgb(70, 130, 180);
+  font-weight: bold;
+}
+#main > p { line-height: 1.5; margin-top: 12px }
+.note {
+  border: 1px solid red;    /* 모르는 프로퍼티: 이 선언만 무시된다 */
+  background-color: #ffffe0;
+  font-size: 120%;
+}
+.hidden { display: none }
+
+@media (min-width: 600px) {
+  body { color: black }
+}
+a:hover { color: red }      /* 가상 클래스 :hover — 이 장난감은 선택자를 버린다 */
+p { color: navy !important; color: gray }

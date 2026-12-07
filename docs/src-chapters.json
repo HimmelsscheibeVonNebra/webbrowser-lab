@@ -1,0 +1,1902 @@
+{
+"servo/Cargo.toml": [
+"ch01",
+"ch13",
+"ch24",
+"ch26",
+"ch31"
+],
+"servo/README.md": [
+"ch01"
+],
+"servo/components/servo/servo.rs": [
+"ch01",
+"ch04"
+],
+"servo/components/servo/webview.rs": [
+"ch01",
+"ch06"
+],
+"servo/components/servo/webview_delegate.rs": [
+"ch01"
+],
+"servo/components/shared/script/lib.rs": [
+"ch01",
+"ch03",
+"ch33"
+],
+"servo/mach": [
+"ch01"
+],
+"servo/ports/servoshell/desktop/app.rs": [
+"ch01"
+],
+"servo/ports/servoshell/desktop/cli.rs": [
+"ch01"
+],
+"servo/ports/servoshell/main.rs": [
+"ch01"
+],
+"servo/ports/servoshell/running_app_state.rs": [
+"ch01"
+],
+"servo/ports/servoshell/window.rs": [
+"ch01"
+],
+"servo/rust-toolchain.toml": [
+"ch01"
+],
+"servo/servobuild.example": [
+"ch01"
+],
+"servo/components/constellation/browsingcontext.rs": [
+"ch02"
+],
+"servo/components/constellation/constellation.rs": [
+"ch02",
+"ch06"
+],
+"servo/components/constellation/constellation_webview.rs": [
+"ch02"
+],
+"servo/components/constellation/event_loop.rs": [
+"ch02",
+"ch04"
+],
+"servo/components/constellation/pipeline.rs": [
+"ch02"
+],
+"servo/components/constellation/session_history.rs": [
+"ch02"
+],
+"servo/components/shared/base/id.rs": [
+"ch02"
+],
+"servo/components/script/messaging.rs": [
+"ch03"
+],
+"servo/components/shared/background_hang_monitor/lib.rs": [
+"ch03"
+],
+"servo/components/shared/base/generic_channel/callback.rs": [
+"ch03"
+],
+"servo/components/shared/base/generic_channel/generic_channelset.rs": [
+"ch03"
+],
+"servo/components/shared/base/generic_channel/mod.rs": [
+"ch03"
+],
+"servo/components/shared/base/generic_channel/oneshot.rs": [
+"ch03"
+],
+"servo/components/shared/constellation/from_script_message.rs": [
+"ch03",
+"ch06"
+],
+"servo/components/shared/constellation/lib.rs": [
+"ch03"
+],
+"servo/components/shared/embedder/lib.rs": [
+"ch03"
+],
+"servo/components/shared/layout/lib.rs": [
+"ch03",
+"ch13",
+"ch18",
+"ch19"
+],
+"servo/components/shared/net/lib.rs": [
+"ch03",
+"ch07"
+],
+"servo/components/shared/paint/lib.rs": [
+"ch03",
+"ch27"
+],
+"ipc-channel/src/ipc.rs": [
+"ch04"
+],
+"ipc-channel/src/lib.rs": [
+"ch04"
+],
+"ipc-channel/src/platform/mod.rs": [
+"ch04"
+],
+"ipc-channel/src/platform/unix/mod.rs": [
+"ch04"
+],
+"ipc-channel/src/router.rs": [
+"ch04"
+],
+"servo/components/constellation/process_manager.rs": [
+"ch04"
+],
+"servo/components/constellation/sandboxing.rs": [
+"ch04"
+],
+"servo/components/script/dom/document/document.rs": [
+"ch05",
+"ch06",
+"ch08",
+"ch10",
+"ch13",
+"ch18",
+"ch19"
+],
+"servo/components/script/dom/window/window.rs": [
+"ch05",
+"ch19",
+"ch31"
+],
+"servo/components/script/event_loop/document_collection.rs": [
+"ch05"
+],
+"servo/components/script/event_loop/script_thread.rs": [
+"ch05",
+"ch06"
+],
+"servo/components/script/event_loop/timers.rs": [
+"ch05"
+],
+"servo/components/script/runtime/job_queue.rs": [
+"ch05",
+"ch31"
+],
+"servo/components/script/tasks/task_manager.rs": [
+"ch05"
+],
+"servo/components/script/tasks/task_queue.rs": [
+"ch05"
+],
+"servo/components/script/tasks/task_source.rs": [
+"ch05"
+],
+"servo/components/script/dom/html/embedded_content/htmliframeelement.rs": [
+"ch06"
+],
+"servo/components/script/dom/html/textual/htmlanchorelement.rs": [
+"ch06"
+],
+"servo/components/script/dom/servoparser/mod.rs": [
+"ch06",
+"ch10"
+],
+"servo/components/script/dom/window/history.rs": [
+"ch06"
+],
+"servo/components/script/dom/window/location.rs": [
+"ch06"
+],
+"servo/components/script/dom/window/windowproxy.rs": [
+"ch06"
+],
+"servo/components/script/event_loop/document_loader.rs": [
+"ch06"
+],
+"servo/components/script/navigation.rs": [
+"ch06"
+],
+"servo/components/net/connector.rs": [
+"ch07"
+],
+"servo/components/net/fetch/cors_cache.rs": [
+"ch07"
+],
+"servo/components/net/fetch/methods.rs": [
+"ch07"
+],
+"servo/components/net/http_cache.rs": [
+"ch07"
+],
+"servo/components/net/http_loader.rs": [
+"ch07"
+],
+"servo/components/net/resource_thread.rs": [
+"ch07"
+],
+"servo/components/script/fetch/fetch.rs": [
+"ch07"
+],
+"servo/components/script/fetch/network_listener.rs": [
+"ch07"
+],
+"servo/components/shared/net/request.rs": [
+"ch07"
+],
+"servo/components/shared/net/response.rs": [
+"ch07"
+],
+"servo/components/dom_struct/lib.rs": [
+"ch08",
+"ch32",
+"ch33"
+],
+"servo/components/script/dom/attributes/domtokenlist.rs": [
+"ch08"
+],
+"servo/components/script/dom/characterdata/characterdata.rs": [
+"ch08"
+],
+"servo/components/script/dom/document/documentorshadowroot.rs": [
+"ch08"
+],
+"servo/components/script/dom/element/attributes/attr.rs": [
+"ch08"
+],
+"servo/components/script/dom/element/element.rs": [
+"ch08"
+],
+"servo/components/script/dom/html/htmlcollection.rs": [
+"ch08"
+],
+"servo/components/script/dom/mutationobserver/mutationobserver.rs": [
+"ch08"
+],
+"servo/components/script/dom/node/children_mutation.rs": [
+"ch08"
+],
+"servo/components/script/dom/node/customelementregistry.rs": [
+"ch08"
+],
+"servo/components/script/dom/node/node.rs": [
+"ch08"
+],
+"servo/components/script/dom/node/virtualmethods.rs": [
+"ch08"
+],
+"servo/components/script/dom/raredata.rs": [
+"ch08"
+],
+"servo/components/script/dom/shadowroot/shadowroot.rs": [
+"ch08"
+],
+"servo/components/script_bindings/inheritance.rs": [
+"ch08",
+"ch32"
+],
+"servo/components/script_bindings/root.rs": [
+"ch08",
+"ch33"
+],
+"servo/components/script/dom/activation.rs": [
+"ch09"
+],
+"servo/components/script/dom/document/document_event_handler.rs": [
+"ch09"
+],
+"servo/components/script/dom/event/event.rs": [
+"ch09"
+],
+"servo/components/script/dom/event/eventtarget.rs": [
+"ch09",
+"ch32"
+],
+"servo/components/script/dom/event/mouseevent.rs": [
+"ch09"
+],
+"html5ever/src/driver.rs": [
+"ch10"
+],
+"html5ever/src/lib.rs": [
+"ch10"
+],
+"markup5ever/interface/tree_builder.rs": [
+"ch10"
+],
+"rcdom/lib.rs": [
+"ch10"
+],
+"servo/components/script/dom/html/scripting/htmlscriptelement.rs": [
+"ch10",
+"ch31"
+],
+"servo/components/script/dom/servoparser/async_html.rs": [
+"ch10"
+],
+"servo/components/script/dom/servoparser/encoding.rs": [
+"ch10"
+],
+"servo/components/script/dom/servoparser/html.rs": [
+"ch10"
+],
+"servo/components/script/dom/servoparser/prefetch.rs": [
+"ch10"
+],
+"html5ever/src/tokenizer/char_ref/mod.rs": [
+"ch11"
+],
+"html5ever/src/tokenizer/interface.rs": [
+"ch11"
+],
+"html5ever/src/tokenizer/mod.rs": [
+"ch11"
+],
+"html5ever/src/tokenizer/states.rs": [
+"ch11"
+],
+"markup5ever/util/buffer_queue.rs": [
+"ch11"
+],
+"tendril/src/tendril.rs": [
+"ch11"
+],
+"web_atoms/build.rs": [
+"ch11"
+],
+"web_atoms/entities.rs": [
+"ch11"
+],
+"html5ever/src/tree_builder/data.rs": [
+"ch12"
+],
+"html5ever/src/tree_builder/mod.rs": [
+"ch12"
+],
+"html5ever/src/tree_builder/rules.rs": [
+"ch12"
+],
+"html5ever/src/tree_builder/tag_sets.rs": [
+"ch12"
+],
+"html5ever/src/tree_builder/types.rs": [
+"ch12"
+],
+"servo/components/layout/layout_impl.rs": [
+"ch13",
+"ch18",
+"ch19",
+"ch26"
+],
+"servo/components/layout/stylesheets/user-agent.css": [
+"ch13"
+],
+"servo/components/script/css/stylesheet_loader.rs": [
+"ch13"
+],
+"servo/components/script/dom/bindings/root.rs": [
+"ch13",
+"ch33"
+],
+"servo/components/script/dom/node/layout_dom.rs": [
+"ch13"
+],
+"servo/components/script/layout_dom/servo_dangerous_style_document.rs": [
+"ch13"
+],
+"servo/components/script/layout_dom/servo_dangerous_style_element.rs": [
+"ch13"
+],
+"servo/components/script/layout_dom/servo_dangerous_style_node.rs": [
+"ch13"
+],
+"servo/components/script/layout_dom/servo_dangerous_style_shadow_root.rs": [
+"ch13"
+],
+"servo/components/script/layout_dom/servo_layout_element.rs": [
+"ch13"
+],
+"servo/components/script/layout_dom/servo_layout_node.rs": [
+"ch13"
+],
+"servo/components/shared/layout/layout_node.rs": [
+"ch13"
+],
+"stylo/selectors/tree.rs": [
+"ch13"
+],
+"stylo/style/data.rs": [
+"ch13"
+],
+"stylo/style/dom.rs": [
+"ch13"
+],
+"stylo/style/lib.rs": [
+"ch13"
+],
+"stylo/style/shared_lock.rs": [
+"ch13"
+],
+"stylo/style/stylesheets/stylesheet.rs": [
+"ch13",
+"ch14"
+],
+"stylo/style/stylist.rs": [
+"ch13",
+"ch16",
+"ch17"
+],
+"stylo/style/thread_state.rs": [
+"ch13"
+],
+"cssparser/src/lib.rs": [
+"ch14"
+],
+"cssparser/src/parser.rs": [
+"ch14"
+],
+"cssparser/src/rules_and_declarations.rs": [
+"ch14"
+],
+"cssparser/src/serializer.rs": [
+"ch14"
+],
+"cssparser/src/tokenizer.rs": [
+"ch14"
+],
+"stylo/selectors/builder.rs": [
+"ch14"
+],
+"stylo/selectors/parser.rs": [
+"ch14",
+"ch16"
+],
+"stylo/style/error_reporting.rs": [
+"ch14"
+],
+"stylo/style/parser.rs": [
+"ch14"
+],
+"stylo/style/properties/declaration_block.rs": [
+"ch14"
+],
+"stylo/style/properties/mod.rs": [
+"ch14",
+"ch15"
+],
+"stylo/style/stylesheets/import_rule.rs": [
+"ch14"
+],
+"stylo/style/stylesheets/keyframes_rule.rs": [
+"ch14"
+],
+"stylo/style/stylesheets/media_rule.rs": [
+"ch14"
+],
+"stylo/style/stylesheets/mod.rs": [
+"ch14"
+],
+"stylo/style/stylesheets/rule_parser.rs": [
+"ch14"
+],
+"stylo/style/stylesheets/style_rule.rs": [
+"ch14"
+],
+"stylo/style/build.rs": [
+"ch15"
+],
+"stylo/style/custom_properties.rs": [
+"ch15"
+],
+"stylo/style/custom_properties_map.rs": [
+"ch15"
+],
+"stylo/style/properties/build.py": [
+"ch15"
+],
+"stylo/style/properties/computed_value_flags.rs": [
+"ch15"
+],
+"stylo/style/properties/data.py": [
+"ch15"
+],
+"stylo/style/properties/font_face_descriptors.toml": [
+"ch15"
+],
+"stylo/style/properties/helpers.mako.rs": [
+"ch15"
+],
+"stylo/style/properties/longhands.toml": [
+"ch15"
+],
+"stylo/style/properties/properties.mako.rs": [
+"ch15",
+"ch17"
+],
+"stylo/style/properties/shorthands.rs": [
+"ch15"
+],
+"stylo/style/properties/shorthands.toml": [
+"ch15"
+],
+"stylo/style/values/animated/mod.rs": [
+"ch15"
+],
+"stylo/style/values/computed/length.rs": [
+"ch15"
+],
+"stylo/style/values/computed/length_percentage.rs": [
+"ch15"
+],
+"stylo/style/values/computed/mod.rs": [
+"ch15"
+],
+"stylo/style/values/generics/calc.rs": [
+"ch15"
+],
+"stylo/style/values/generics/mod.rs": [
+"ch15"
+],
+"stylo/style/values/mod.rs": [
+"ch15"
+],
+"stylo/style/values/specified/box.rs": [
+"ch15"
+],
+"stylo/style/values/specified/color.rs": [
+"ch15"
+],
+"stylo/style/values/specified/length.rs": [
+"ch15"
+],
+"stylo/style/values/specified/transform.rs": [
+"ch15"
+],
+"stylo/style_derive/animate.rs": [
+"ch15"
+],
+"stylo/style_derive/lib.rs": [
+"ch15"
+],
+"stylo/style_derive/parse.rs": [
+"ch15"
+],
+"stylo/style_derive/to_computed_value.rs": [
+"ch15"
+],
+"stylo/style_derive/to_css.rs": [
+"ch15"
+],
+"stylo/style_traits/specified_value_info.rs": [
+"ch15"
+],
+"stylo/style_traits/values.rs": [
+"ch15"
+],
+"stylo/selectors/attr.rs": [
+"ch16"
+],
+"stylo/selectors/bloom.rs": [
+"ch16"
+],
+"stylo/selectors/context.rs": [
+"ch16"
+],
+"stylo/selectors/matching.rs": [
+"ch16"
+],
+"stylo/selectors/nth_index_cache.rs": [
+"ch16"
+],
+"stylo/style/applicable_declarations.rs": [
+"ch16",
+"ch17"
+],
+"stylo/style/bloom.rs": [
+"ch16"
+],
+"stylo/style/rule_collector.rs": [
+"ch16"
+],
+"stylo/style/selector_map.rs": [
+"ch16"
+],
+"stylo/style/servo/selector_parser.rs": [
+"ch16"
+],
+"stylo/style/matching.rs": [
+"ch17",
+"ch18"
+],
+"stylo/style/properties/cascade.rs": [
+"ch17"
+],
+"stylo/style/rule_cache.rs": [
+"ch17"
+],
+"stylo/style/rule_tree/core.rs": [
+"ch17"
+],
+"stylo/style/rule_tree/level.rs": [
+"ch17"
+],
+"stylo/style/rule_tree/map.rs": [
+"ch17"
+],
+"stylo/style/rule_tree/mod.rs": [
+"ch17"
+],
+"stylo/style/rule_tree/source.rs": [
+"ch17"
+],
+"stylo/style/servo/animation.rs": [
+"ch17"
+],
+"stylo/style/style_adjuster.rs": [
+"ch17"
+],
+"stylo/style/style_resolver.rs": [
+"ch17"
+],
+"servo/components/layout/context.rs": [
+"ch18",
+"ch19"
+],
+"servo/components/layout/traversal.rs": [
+"ch18",
+"ch19",
+"ch20"
+],
+"stylo/style/context.rs": [
+"ch18"
+],
+"stylo/style/driver.rs": [
+"ch18",
+"ch19"
+],
+"stylo/style/global_style_data.rs": [
+"ch18"
+],
+"stylo/style/invalidation/element/element_wrapper.rs": [
+"ch18"
+],
+"stylo/style/invalidation/element/invalidation_map.rs": [
+"ch18"
+],
+"stylo/style/invalidation/element/invalidator.rs": [
+"ch18"
+],
+"stylo/style/invalidation/element/restyle_hints.rs": [
+"ch18"
+],
+"stylo/style/invalidation/element/state_and_attributes.rs": [
+"ch18"
+],
+"stylo/style/invalidation/media_queries.rs": [
+"ch18"
+],
+"stylo/style/invalidation/stylesheets.rs": [
+"ch18"
+],
+"stylo/style/parallel.rs": [
+"ch18"
+],
+"stylo/style/servo/restyle_damage.rs": [
+"ch18"
+],
+"stylo/style/sharing/checks.rs": [
+"ch18"
+],
+"stylo/style/sharing/mod.rs": [
+"ch18"
+],
+"stylo/style/traversal.rs": [
+"ch18"
+],
+"servo/components/fonts/font_context.rs": [
+"ch19",
+"ch22"
+],
+"servo/components/layout/flow/root.rs": [
+"ch19",
+"ch20"
+],
+"servo/components/layout/fragment_tree/fragment_tree.rs": [
+"ch19",
+"ch25"
+],
+"servo/components/layout/layout_box_base.rs": [
+"ch19",
+"ch20",
+"ch21",
+"ch25"
+],
+"servo/components/layout/lib.rs": [
+"ch19"
+],
+"servo/components/layout/query.rs": [
+"ch19",
+"ch25"
+],
+"servo/components/shared/layout/layout_damage.rs": [
+"ch19"
+],
+"servo/components/layout/cell.rs": [
+"ch20"
+],
+"servo/components/layout/construct_modern.rs": [
+"ch20"
+],
+"servo/components/layout/dom.rs": [
+"ch20"
+],
+"servo/components/layout/dom_traversal.rs": [
+"ch20"
+],
+"servo/components/layout/flexbox/mod.rs": [
+"ch20",
+"ch23"
+],
+"servo/components/layout/flow/construct.rs": [
+"ch20"
+],
+"servo/components/layout/flow/float.rs": [
+"ch20",
+"ch21"
+],
+"servo/components/layout/flow/inline/construct.rs": [
+"ch20"
+],
+"servo/components/layout/flow/mod.rs": [
+"ch20",
+"ch21"
+],
+"servo/components/layout/formatting_contexts.rs": [
+"ch20",
+"ch21"
+],
+"servo/components/layout/lists.rs": [
+"ch20"
+],
+"servo/components/layout/positioned.rs": [
+"ch20",
+"ch21",
+"ch25"
+],
+"servo/components/layout/quotes.rs": [
+"ch20"
+],
+"servo/components/layout/replaced.rs": [
+"ch20"
+],
+"servo/components/layout/style_ext.rs": [
+"ch20",
+"ch21"
+],
+"servo/components/layout/table/construct.rs": [
+"ch20",
+"ch23"
+],
+"servo/components/layout/taffy/mod.rs": [
+"ch20",
+"ch24"
+],
+"servo/components/layout/containing_block.rs": [
+"ch21"
+],
+"servo/components/layout/fragment_tree/fragment.rs": [
+"ch21",
+"ch22",
+"ch25"
+],
+"servo/components/layout/geom.rs": [
+"ch21",
+"ch25"
+],
+"servo/components/layout/sizing.rs": [
+"ch21"
+],
+"servo/components/fonts/glyph.rs": [
+"ch22"
+],
+"servo/components/fonts/shapers/harfbuzz.rs": [
+"ch22"
+],
+"servo/components/layout/flow/inline/inline_box.rs": [
+"ch22"
+],
+"servo/components/layout/flow/inline/line.rs": [
+"ch22"
+],
+"servo/components/layout/flow/inline/line_breaker.rs": [
+"ch22"
+],
+"servo/components/layout/flow/inline/mod.rs": [
+"ch22"
+],
+"servo/components/layout/flow/inline/shaping_queue.rs": [
+"ch22"
+],
+"servo/components/layout/flow/inline/text_run.rs": [
+"ch22"
+],
+"servo/components/layout/flow/inline/text_transform.rs": [
+"ch22"
+],
+"servo/components/layout/flexbox/layout.rs": [
+"ch23"
+],
+"servo/components/layout/table/layout.rs": [
+"ch23"
+],
+"servo/components/layout/table/mod.rs": [
+"ch23"
+],
+"servo/components/layout/taffy/layout.rs": [
+"ch24"
+],
+"servo/components/layout/taffy/stylo_taffy/convert.rs": [
+"ch24"
+],
+"servo/components/layout/taffy/stylo_taffy/wrapper.rs": [
+"ch24"
+],
+"taffy/src/compute/flexbox.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/alignment.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/explicit_grid.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/implicit_grid.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/mod.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/placement.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/track_sizing.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/types/cell_occupancy.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/types/coordinates.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/types/grid_item.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/types/grid_track.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/types/grid_track_counts.rs": [
+"ch24"
+],
+"taffy/src/compute/grid/types/named.rs": [
+"ch24"
+],
+"taffy/src/compute/mod.rs": [
+"ch24"
+],
+"taffy/src/lib.rs": [
+"ch24"
+],
+"taffy/src/style/available_space.rs": [
+"ch24"
+],
+"taffy/src/style/grid.rs": [
+"ch24"
+],
+"taffy/src/tree/layout.rs": [
+"ch24"
+],
+"taffy/src/tree/traits.rs": [
+"ch24"
+],
+"servo/components/layout/accessibility/accessibility_tree.rs": [
+"ch25"
+],
+"servo/components/layout/display_list/hit_test.rs": [
+"ch25"
+],
+"servo/components/layout/fragment_tree/base_fragment.rs": [
+"ch25"
+],
+"servo/components/layout/fragment_tree/box_fragment.rs": [
+"ch25"
+],
+"servo/components/layout/fragment_tree/containing_block.rs": [
+"ch25"
+],
+"servo/components/layout/fragment_tree/hoisted_shared_fragment.rs": [
+"ch25"
+],
+"servo/components/layout/fragment_tree/positioning_fragment.rs": [
+"ch25"
+],
+"servo/components/layout/display_list/background.rs": [
+"ch26"
+],
+"servo/components/layout/display_list/clip.rs": [
+"ch26"
+],
+"servo/components/layout/display_list/conversions.rs": [
+"ch26"
+],
+"servo/components/layout/display_list/gradient.rs": [
+"ch26"
+],
+"servo/components/layout/display_list/mod.rs": [
+"ch26"
+],
+"servo/components/layout/display_list/paint_traversal.rs": [
+"ch26"
+],
+"servo/components/layout/display_list/stacking_context.rs": [
+"ch26"
+],
+"servo/components/shared/paint/display_list.rs": [
+"ch26"
+],
+"servo/components/paint/lib.rs": [
+"ch27"
+],
+"servo/components/paint/paint.rs": [
+"ch27"
+],
+"servo/components/paint/painter.rs": [
+"ch27"
+],
+"servo/components/paint/pinch_zoom.rs": [
+"ch27"
+],
+"servo/components/paint/pipeline_details.rs": [
+"ch27"
+],
+"servo/components/paint/refresh_driver.rs": [
+"ch27"
+],
+"servo/components/paint/render_notifier.rs": [
+"ch27"
+],
+"servo/components/paint/screenshot.rs": [
+"ch27"
+],
+"servo/components/paint/touch.rs": [
+"ch27"
+],
+"servo/components/paint/webrender_external_images.rs": [
+"ch27"
+],
+"servo/components/paint/webview_renderer.rs": [
+"ch27"
+],
+"servo/components/shared/paint/rendering_context.rs": [
+"ch27"
+],
+"webrender/src/render_api.rs": [
+"ch27",
+"ch28"
+],
+"webrender/src/renderer/init.rs": [
+"ch27"
+],
+"webrender/src/renderer/mod.rs": [
+"ch27",
+"ch30"
+],
+"webrender/src/clip.rs": [
+"ch28",
+"ch29"
+],
+"webrender/src/hit_test.rs": [
+"ch28"
+],
+"webrender/src/intern.rs": [
+"ch28"
+],
+"webrender/src/lib.rs": [
+"ch28"
+],
+"webrender/src/picture.rs": [
+"ch28",
+"ch29"
+],
+"webrender/src/prim_store/borders.rs": [
+"ch28"
+],
+"webrender/src/prim_store/image.rs": [
+"ch28"
+],
+"webrender/src/prim_store/mod.rs": [
+"ch28"
+],
+"webrender/src/prim_store/rectangle.rs": [
+"ch28"
+],
+"webrender/src/prim_store/text_run.rs": [
+"ch28"
+],
+"webrender/src/render_backend.rs": [
+"ch28",
+"ch29"
+],
+"webrender/src/scene.rs": [
+"ch28"
+],
+"webrender/src/scene_builder_thread.rs": [
+"ch28"
+],
+"webrender/src/scene_building.rs": [
+"ch28"
+],
+"webrender/src/spatial_node.rs": [
+"ch28",
+"ch29"
+],
+"webrender/src/spatial_tree.rs": [
+"ch28"
+],
+"webrender/src/tile_cache/slice_builder.rs": [
+"ch28"
+],
+"webrender/src/command_buffer.rs": [
+"ch29"
+],
+"webrender/src/frame_builder.rs": [
+"ch29",
+"ch30"
+],
+"webrender/src/glyph_cache.rs": [
+"ch29"
+],
+"webrender/src/invalidation/compare.rs": [
+"ch29"
+],
+"webrender/src/invalidation/mod.rs": [
+"ch29"
+],
+"webrender/src/invalidation/quadtree.rs": [
+"ch29"
+],
+"webrender/src/picture_composite_mode.rs": [
+"ch29"
+],
+"webrender/src/picture_graph.rs": [
+"ch29"
+],
+"webrender/src/prepare.rs": [
+"ch29"
+],
+"webrender/src/prim_store/picture.rs": [
+"ch29"
+],
+"webrender/src/quad.rs": [
+"ch29"
+],
+"webrender/src/rectangle_occlusion.rs": [
+"ch29"
+],
+"webrender/src/render_task.rs": [
+"ch29"
+],
+"webrender/src/render_task_cache.rs": [
+"ch29"
+],
+"webrender/src/render_task_graph.rs": [
+"ch29"
+],
+"webrender/src/resource_cache.rs": [
+"ch29"
+],
+"webrender/src/space.rs": [
+"ch29"
+],
+"webrender/src/surface.rs": [
+"ch29"
+],
+"webrender/src/tile_cache/mod.rs": [
+"ch29"
+],
+"webrender/src/visibility.rs": [
+"ch29"
+],
+"webrender/res/brush.glsl": [
+"ch30"
+],
+"webrender/res/brush_image.glsl": [
+"ch30"
+],
+"webrender/res/brush_solid.glsl": [
+"ch30"
+],
+"webrender/res/composite.glsl": [
+"ch30"
+],
+"webrender/res/cs_blur.glsl": [
+"ch30"
+],
+"webrender/res/cs_clip_rectangle.glsl": [
+"ch30"
+],
+"webrender/res/gpu_buffer.glsl": [
+"ch30"
+],
+"webrender/res/prim_shared.glsl": [
+"ch30"
+],
+"webrender/res/ps_quad.glsl": [
+"ch30"
+],
+"webrender/res/ps_text_run.glsl": [
+"ch30"
+],
+"webrender/src/batch.rs": [
+"ch30"
+],
+"webrender/src/composite.rs": [
+"ch30"
+],
+"webrender/src/compositor/sw_compositor.rs": [
+"ch30"
+],
+"webrender/src/device/gl.rs": [
+"ch30"
+],
+"webrender/src/device/query_gl.rs": [
+"ch30"
+],
+"webrender/src/gpu_types.rs": [
+"ch30"
+],
+"webrender/src/internal_types.rs": [
+"ch30"
+],
+"webrender/src/profiler.rs": [
+"ch30"
+],
+"webrender/src/render_target.rs": [
+"ch30"
+],
+"webrender/src/renderer/composite.rs": [
+"ch30"
+],
+"webrender/src/renderer/gpu_buffer.rs": [
+"ch30"
+],
+"webrender/src/renderer/shade.rs": [
+"ch30"
+],
+"webrender/src/renderer/upload.rs": [
+"ch30"
+],
+"webrender/src/renderer/vertex.rs": [
+"ch30"
+],
+"webrender/src/texture_cache.rs": [
+"ch30"
+],
+"mozjs/mozjs-sys/mozjs/js/public/CallArgs.h": [
+"ch31"
+],
+"mozjs/mozjs-sys/mozjs/js/public/Class.h": [
+"ch31",
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/public/CompilationAndEvaluation.h": [
+"ch31",
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/public/Initialization.h": [
+"ch31"
+],
+"mozjs/mozjs-sys/mozjs/js/public/Modules.h": [
+"ch31"
+],
+"mozjs/mozjs-sys/mozjs/js/public/Promise.h": [
+"ch31"
+],
+"mozjs/mozjs-sys/mozjs/js/public/RealmOptions.h": [
+"ch31"
+],
+"mozjs/mozjs-sys/mozjs/js/public/RootingAPI.h": [
+"ch31",
+"ch33",
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/public/Value.h": [
+"ch31",
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jsapi.h": [
+"ch31",
+"ch34"
+],
+"mozjs/mozjs-sys/build.rs": [
+"ch31"
+],
+"mozjs/mozjs-sys/src/glue.rs": [
+"ch31"
+],
+"mozjs/mozjs-sys/src/jsgc.rs": [
+"ch31"
+],
+"mozjs/mozjs-sys/src/jsglue.cpp": [
+"ch31"
+],
+"mozjs/mozjs-sys/src/jsval.rs": [
+"ch31"
+],
+"mozjs/mozjs/src/context.rs": [
+"ch31",
+"ch33"
+],
+"mozjs/mozjs/src/conversions.rs": [
+"ch31"
+],
+"mozjs/mozjs/src/gc/root.rs": [
+"ch31",
+"ch33"
+],
+"mozjs/mozjs/src/generate_wrappers.py": [
+"ch31"
+],
+"mozjs/mozjs/src/jsapi2_wrappers.in.rs": [
+"ch31"
+],
+"mozjs/mozjs/src/lib.rs": [
+"ch31"
+],
+"mozjs/mozjs/src/realm.rs": [
+"ch31"
+],
+"mozjs/mozjs/src/rust.rs": [
+"ch31"
+],
+"servo/components/script/dom/bindings/settings_stack.rs": [
+"ch31"
+],
+"servo/components/script/dom/globalscope/globalscope.rs": [
+"ch31"
+],
+"servo/components/script/dom/workers/dedicatedworkerglobalscope.rs": [
+"ch31"
+],
+"servo/components/script/engine/init.rs": [
+"ch31",
+"ch37"
+],
+"servo/components/script/realms.rs": [
+"ch31"
+],
+"servo/components/script/runtime/script_runtime.rs": [
+"ch31",
+"ch33",
+"ch36"
+],
+"servo/components/script/scripting/import_map.rs": [
+"ch31"
+],
+"servo/components/script/scripting/module_loading.rs": [
+"ch31"
+],
+"servo/components/script/scripting/script_execution.rs": [
+"ch31",
+"ch34"
+],
+"servo/components/script/scripting/script_module.rs": [
+"ch31"
+],
+"servo/components/script_bindings/interface.rs": [
+"ch31",
+"ch32"
+],
+"servo/components/script_bindings/build.rs": [
+"ch32"
+],
+"servo/components/script_bindings/callback.rs": [
+"ch32",
+"ch33"
+],
+"servo/components/script_bindings/codegen/Bindings.conf": [
+"ch32"
+],
+"servo/components/script_bindings/codegen/codegen.py": [
+"ch32",
+"ch33",
+"ch37"
+],
+"servo/components/script_bindings/codegen/configuration.py": [
+"ch32"
+],
+"servo/components/script_bindings/codegen/run.py": [
+"ch32"
+],
+"servo/components/script_bindings/conversions.rs": [
+"ch32"
+],
+"servo/components/script_bindings/domstring.rs": [
+"ch32"
+],
+"servo/components/script_bindings/error.rs": [
+"ch32"
+],
+"servo/components/script_bindings/guard.rs": [
+"ch32"
+],
+"servo/components/script_bindings/lib.rs": [
+"ch32"
+],
+"servo/components/script_bindings/num.rs": [
+"ch32"
+],
+"servo/components/script_bindings/proxyhandler.rs": [
+"ch32"
+],
+"servo/components/script_bindings/reflector.rs": [
+"ch32",
+"ch33"
+],
+"servo/components/script_bindings/utils.rs": [
+"ch32"
+],
+"servo/components/script_bindings/webidls/Document.webidl": [
+"ch32"
+],
+"servo/components/script_bindings/webidls/Element.webidl": [
+"ch32"
+],
+"servo/components/script_bindings/webidls/EventTarget.webidl": [
+"ch32"
+],
+"servo/components/script_bindings/webidls/Node.webidl": [
+"ch32"
+],
+"mozjs/mozjs-sys/mozjs/js/public/TracingAPI.h": [
+"ch33",
+"ch36"
+],
+"mozjs/mozjs/src/gc/custom.rs": [
+"ch33"
+],
+"mozjs/mozjs/src/gc/macros.rs": [
+"ch33"
+],
+"mozjs/mozjs/src/gc/trace.rs": [
+"ch33"
+],
+"servo/components/deny_public_fields/lib.rs": [
+"ch33"
+],
+"servo/components/jstraceable_derive/lib.rs": [
+"ch33"
+],
+"servo/components/script/docs/JS-Servos-only-GC.md": [
+"ch33"
+],
+"servo/components/script/dom/bindings/refcounted.rs": [
+"ch33"
+],
+"servo/components/script/dom/bindings/trace.rs": [
+"ch33"
+],
+"servo/components/script_bindings/cell.rs": [
+"ch33"
+],
+"servo/components/script_bindings/finalize.rs": [
+"ch33",
+"ch36"
+],
+"servo/components/script_bindings/permanent_root.rs": [
+"ch33"
+],
+"servo/components/script_bindings/refcounted.rs": [
+"ch33"
+],
+"servo/components/script_bindings/trace.rs": [
+"ch33"
+],
+"servo/components/script_bindings/weakref.rs": [
+"ch33"
+],
+"mozjs/mozjs-sys/mozjs/js/src/doc/bytecode_checklist.md": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/BytecodeCompiler.cpp": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/BytecodeEmitter.cpp": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/BytecodeEmitter.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/BytecodeSection.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/CallOrNewEmitter.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/CompilationStencil.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/EmitterScope.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/FoldConstants.cpp": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/FrontendContext.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/FullParseHandler.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/FunctionEmitter.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/IfEmitter.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/JumpList.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/NameAnalysisTypes.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/NameOpEmitter.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/ParseContext.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/ParseNode.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/Parser.cpp": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/Parser.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/ParserAtom.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/PropOpEmitter.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/ReservedWords.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/SharedContext.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/SourceNotes.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/Stencil.cpp": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/Stencil.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/StencilXdr.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/SyntaxParseHandler.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/Token.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/TokenKind.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/TokenStream.cpp": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/TokenStream.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/TryEmitter.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/frontend/UsedNameTracker.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/BytecodeLocation.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/BytecodeUtil.cpp": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/BytecodeUtil.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/JSScript.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Opcodes.h": [
+"ch34"
+],
+"mozjs/mozjs-sys/mozjs/js/src/builtin/Array.cpp": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/builtin/Array.js": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Activation.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/ArrayObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/BigIntType.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Compartment.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/EnvironmentObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/GeneratorObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/GlobalObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Interpreter-inl.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Interpreter.cpp": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Iteration.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/JSAtomUtils.cpp": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/JSContext.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/JSFunction.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/JSObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/NativeObject.cpp": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/NativeObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/ObjectOperations-inl.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/PlainObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/PortableBaselineInterpret.cpp": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/PromiseObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/PropMap.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/PropertyInfo.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/PropertyKey.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/ProxyObject.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Realm.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/RealmFuses.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Runtime.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Scope.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/SelfHosting.cpp": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Shape.cpp": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Shape.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Stack.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/StringType.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/src/vm/Watchtower.h": [
+"ch35"
+],
+"mozjs/mozjs-sys/mozjs/js/public/GCAPI.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/public/HeapAPI.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/doc/gc.rst": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/AllocKind.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Allocator.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/ArenaList.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/AtomMarking.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Barrier.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/BufferAllocator.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Cell.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Compacting.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/FinalizationObservers.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/GC.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/GCEnum.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/GCMarker.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/GCParallelTask.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/GCRuntime.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Heap.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Marking.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Memory.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Nursery.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Nursery.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/ParallelMarking.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Pretenuring.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Pretenuring.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/RelocationOverlay.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/RootMarking.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Scheduling.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Statistics.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/StoreBuffer.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Sweeping.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Tenuring.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Tracer.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Verifier.cpp": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/WeakMap.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/gc/Zone.h": [
+"ch36"
+],
+"mozjs/mozjs-sys/mozjs/js/src/doc/MIR-optimizations/index.md": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/doc/cacheir.md": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/AliasAnalysis.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BacktrackingAllocator.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/Bailouts.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BaselineBailouts.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BaselineCacheIRCompiler.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BaselineCodeGen.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BaselineFrame.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BaselineIC.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BaselineIC.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/BaselineJIT.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/CacheIR.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/CacheIRCompiler.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/CacheIRGenerator.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/CacheIROps.yaml": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/CacheIRWriter.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/CodeGenerator.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/ICState.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/Invalidation.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/Ion.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/IonAnalysis.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/IonCompileTask.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/IonScript.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/Jit.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/JitFrames.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/JitHints.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/JitOptions.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/JitRuntime.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/JitScript.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/LICM.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/LIR.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/Lowering.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/MIR.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/MIRGraph.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/MIROps.yaml": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/MacroAssembler.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/ProcessExecutableMemory.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/RangeAnalysis.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/Recover.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/ScalarReplacement.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/Snapshots.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/StubFolding.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/TrialInlining.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/TypePolicy.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/VMFunctions.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/ValueNumbering.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/WarpBuilder.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/WarpCacheIRTranspiler.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/WarpOracle.cpp": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/WarpSnapshot.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/x64/MacroAssembler-x64.h": [
+"ch37"
+],
+"mozjs/mozjs-sys/mozjs/js/src/jit/x64/Trampoline-x64.cpp": [
+"ch37"
+]
+}

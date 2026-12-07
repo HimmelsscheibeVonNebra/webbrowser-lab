@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>03 문자 참조</title>
+</head>
+<body>
+<h1>03 문자 참조: 이름, 10진수, 16진수</h1>
+<table border="1">
+  <tr><th>쓴 것</th><th>결과</th><th>설명</th></tr>
+  <tr><td>&amp;lt;</td><td>&lt;</td><td>이름 참조, 세미콜론 있음</td></tr>
+  <tr><td>&amp;#60;</td><td>&#60;</td><td>10진수 숫자 참조</td></tr>
+  <tr><td>&amp;#x3C;</td><td>&#x3C;</td><td>16진수 숫자 참조</td></tr>
+  <tr><td>&amp;copy</td><td>&copy</td><td>세미콜론이 없어도 긴 이름의 접두면 바뀐다</td></tr>
+  <tr><td>&amp;notanentity;</td><td>&notanentity;</td><td>가장 긴 접두는 &amp;not, 뒤의 it 은 글자</td></tr>
+  <tr><td>&amp;amp;</td><td>&amp;</td><td>앰퍼샌드 자체</td></tr>
+  <tr><td>&amp;nbsp;</td><td>[&nbsp;]</td><td>줄바꿈 없는 공백 U+00A0</td></tr>
+  <tr><td>&amp;quot; &amp;apos;</td><td>&quot; &apos;</td><td>속성 값 안에서 특히 중요하다</td></tr>
+  <tr><td>&amp;#x1F600;</td><td>&#x1F600;</td><td>서러게이트 쌍이 필요한 영역 밖의 코드 포인트</td></tr>
+  <tr><td>&amp;#0;</td><td>&#0;</td><td>숫자 참조 0 은 U+FFFD 로 바뀐다</td></tr>
+</table>
+
+<h2>속성 값 안에서</h2>
+<p data-a="a&amp;b" data-b="a&lt;b" title='따옴표 "안"'>속성 값 안의 참조도 같은 규칙으로 바뀐다.</p>
+<p>겹따옴표 값 안의 <code>&amp;quot;</code> 는 문자로 바뀔 뿐 값을 끝내지 않는다:
+ <code title="그는 &quot;안녕&quot; 했다">title 속성을 보라</code>.</p>
+
+<h2>텍스트 영역(textarea, title)에서는 태그가 아니지만 참조는 바뀐다</h2>
+<textarea>1 &lt; 2 그리고 <b>태그가 아니다</b></textarea>
+<p>textarea 는 RAWTEXT 라 <code>&amp;lt;</code> 도 바뀌지 않고 글자 그대로다. 위의 상자를 보라.</p>
+</body>
+</html>
