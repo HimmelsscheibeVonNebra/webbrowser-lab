@@ -7,7 +7,7 @@ Stylo 는 이것을 문서 전체를 한 번 내려가며 한다(<code>traverse_
 <p><code>div.menu &gt; p.note</code> 는 사람이 왼쪽부터 읽지만 엔진은 요소(맨 오른쪽 <code>p.note</code>)에서 시작해 위로
 올라간다. 이유는 효율이다: 대부분의 요소는 맨 오른쪽 복합 셀렉터에서 이미 탈락하므로 조상을 전혀 보지 않아도 된다.
 Stylo 의 <code>matches_selector</code> → <code>matches_complex_selector_internal</code> 이 그 순서고, <code>SelectorIter::next_sequence</code> 가
-"결합자 하나와 그 왼쪽 복합 셀렉터"를 차례로 내어 준다. 장난감의 <code>matches_selector</code> 도 같다:
+결합자를 돌려주며 왼쪽 복합 셀렉터로 이터레이터를 넘긴다. 장난감의 <code>matches_selector</code> 도 같다:
 <code>compounds[0]</code> 이 주어진 요소에 맞는 복합 셀렉터다.</p>
 <p>장난감이 없는 것: 가상 클래스·가상 요소, 속성 셀렉터, 형제 결합자, <code>:is()</code>. 그리고 Stylo 의 진짜 성능 비결인
 규칙 해시 목록(<code>SelectorMap</code>), 조상 블룸 필터(<code>bloom.rs</code>), 스타일 공유. 장난감은 모든 요소에 모든 규칙을
@@ -16,8 +16,7 @@ Stylo 의 <code>matches_selector</code> → <code>matches_complex_selector_inter
 <h3>명시성과 소스 순서</h3>
 <p>명시성은 (a, b, c) = (id 셀렉터 수, 클래스·속성·류 가상 클래스 수, 요소 셀렉터 수)다. <code>h1#main.title</code> 에는
 <code>h1</code> (0,0,1) 과 <code>.title</code> (0,1,0) 이 맞고, b 자리에서 <code>.title</code> 이 이긴다. 명시성이 같으면
-<strong>소스 순서</strong>가 기준이고, 그 앞에 <strong>중요도</strong>(<code>!important</code>)가 있으며, 그 앞에 <strong>원천</strong>
-(UA · 사용자 · 저자)이 있다. 실습의 <code>p</code> 는 여러 규칙이 맞지만 <code>navy !important</code> 가 나머지를 전부 이긴다.</p>
+<strong>소스 순서</strong>가 기준이고, 그 앞에 <strong>원천</strong>(UA · 사용자 · 저자)과 <strong>중요도</strong>(<code>!important</code> — 원천보다 앞서고 순서를 뒤집는다)가 있다. 실습의 <code>p</code> 는 여러 규칙이 맞지만 <code>navy !important</code> 가 나머지를 전부 이긴다.</p>
 
 <h3>캐스케이드는 "고르기"가 아니라 "덮어쓰기"다</h3>
 <p>장난감의 <code>cascade</code> 는 낮은 순위부터 차례로 값을 덮어쓴다. 순위가 (중요도, 명시성, 순서)로 정렬되어 있으니
@@ -30,7 +29,7 @@ Stylo 의 <code>matches_selector</code> → <code>matches_complex_selector_inter
 (<code>display</code>, <code>margin</code>, <code>background-color</code> …)으로 나뉜다. 상속되는 것은 부모의
 <em>계산된 값</em>에서 시작하고, 나머지는 초기값에서 시작한다. 그래서 요소는 반드시 부모 다음에 와야 한다.
 실습의 <code>em</code> 은 맞는 규칙이 하나도 없지만 글자색 navy 다 — 부모 <code>p</code> 에게서 물려받은 것이다.
-Stylo 는 이 구분을 <code>longhands.toml</code> 의 <code>inherited</code> 로 적고 계산된 구조체를 생성한다(슬라이드 15장).</p>
+Stylo 는 이 구분을 <code>data.py</code> 의 <code>StyleStruct(..., inherited=…)</code> 와 <code>longhands.toml</code> 의 <code>struct</code> 로 적어 계산된 구조체를 생성한다(슬라이드 15장).</p>
 
 <h3>그 다음: 레이아웃과 페인트 맛보기</h3>
 <p>스타일이 끝나면 Servo 는 박스 트리를 만들고(<code>layout/flow/construct.rs</code>), 블록·인라인 서식으로 위치와 크기를
@@ -40,7 +39,7 @@ Stylo 는 이 구분을 <code>longhands.toml</code> 의 <code>inherited</code> �
 
 <h3>직접 해 보기</h3>
 <ul>
- <li><code>../pages/04-style.css</code> 에서 <code>.title</code> 을 <code>div .title</code> 로 바꿔 명시성이 (0,2,0) 로 오르는 것을 확인하라.</li>
- <li><code>style/cascade.rs</code> 의 <code>inherit_from</code> 에서 <code>font_size: parent.font_size</code> 줄을 지우면 <code>em</code> 의 글꼴 크기가 어떻게 되는가?</li>
+ <li><code>../pages/04-style.css</code> 에서 <code>.title</code> 을 <code>div .title</code> 로 바꿔 명시성이 (0,1,1) 로 오르는 것을 확인하라.</li>
+ <li><code>style/cascade.rs</code> 의 <code>inherit_from</code> 에서 <code>color: parent.color</code> 를 <code>color: Color::BLACK</code> 으로 바꾸면 <code>em</code> 의 글자색이 어떻게 되는가?</li>
 </ul>
 <p>원본 소스는 아래 <a href="#analysis-style">소스 분석</a>에서 줄 번호와 함께 읽는다.</p>

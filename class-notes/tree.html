@@ -18,8 +18,8 @@
 
 <h3>삽입 모드와 "다시 처리"</h3>
 <p><code>--trace</code> 를 켜면 토큰 하나마다 어느 모드에서 처리했는지 찍힌다: BeforeHtml → BeforeHead → InHead → Text →
-AfterHead → InBody … 트리 빌더의 <code>step</code> 은 토크나이저의 <code>step</code> 과 같은 모양(모드 하나에 규칙 함수 하나)이지만
-결과가 다르다. 규칙 하나가 끝나면 <code>Done</code>, <code>Reprocess(mode, token)</code>, <code>ToRawData(kind)</code> 중 하나를
+AfterHead → InBody … 트리 빌더의 <code>step</code> 은 토크나이저의 <code>step</code> 과 같은 모양(모드별 <code>match</code> 분기)이지만
+결과가 다르다. 규칙 하나가 끝나면 <code>Done</code>, <code>Reprocess(mode, token)</code>, <code>ToRawData(kind)</code> 같은 값을
 돌려준다. <strong>다시 처리</strong>는 "지금 토큰을 다른 모드의 규칙으로 한 번 더 봐라"는 뜻이고, 스펙의 "switch the insertion
 mode to X and reprocess the token" 이 바로 이것이다. 예: InHead 였다가 <code>&lt;body&gt;</code> 를 만나 head 를 닫고
 AfterHead 에서 같은 토큰을 다시 본다.</p>
@@ -29,19 +29,19 @@ AfterHead 에서 같은 토큰을 다시 본다.</p>
  <li><strong>목록 항목</strong>: <code>&lt;li&gt;</code> 를 만나면 먼저 열린 <code>li</code> 를 닫는다(<code>generate_implied_end_tags</code> 와 같은 일). 셀(<code>td</code>)·행(<code>tr</code>)도 같다.</li>
  <li><strong>p 안의 블록</strong>: <code>&lt;p&gt;글자&lt;div&gt;</code> 에서 <code>div</code> 가 <code>p</code> 를 닫는다(<code>close_p_element</code>).</li>
  <li><strong>겹친 서식 요소</strong>: <code>&lt;b&gt;&lt;i&gt;&lt;/b&gt;&lt;/i&gt;</code> 는 <strong>adoption agency</strong> 알고리즘이 처리한다. 글자가 다른 요소로 입양되어 사라지지 않는다.</li>
- <li><strong>표 안의 글자</strong>: <code>in table</code> 모드는 글자 토큰을 표 밖, 표 앞으로 보낸다(<strong>foster parenting</strong>).</li>
+ <li><strong>표 안의 글자</strong>: <code>in table</code> 모드는 공백이 아닌 글자 토큰을 표 밖, 표 앞으로 보낸다(<strong>foster parenting</strong>).</li>
 </ul>
-<p>각 경우에 파서는 <em>parse error</em> 를 기록하지만 멈추지 않는다. 오류는 개발자에게 주는 정보고, 나무는 스펙이 정한
+<p>스펙 위반인 경우에는 파서가 <em>parse error</em> 를 기록하지만 멈추지 않는다. 오류는 개발자에게 주는 정보고, 나무는 스펙이 정한
 복구 결과다. 브라우저가 "깨진 HTML" 에서도 페이지를 보여 주는 이유가 이 규칙 뭉치다.</p>
 
 <h3>Servo 의 TreeSink 가 하는 일</h3>
 <p><code>create_element</code> 는 태그 이름과 속성으로 진짜 <code>Element</code> 노드를 만든다. 이때 이름 공간과 <code>ElementFlags</code>
-(템플릿 안인지 등)가 같이 전달되고, 파싱 알고리즘(문서/조각)이 노드에 새겨진다. 파서가 만든 요소는 나중에 스크립트가
+(<code>template</code> 요소인지 등)가 같이 전달되고, 파싱 알고리즘(<code>Normal</code>/<code>Fragment</code>)도 요소 생성에 넘겨진다. 파서가 만든 요소는 나중에 스크립트가
 고칠 수 있는 살아 있는 DOM 객체다 — 토큰과 나무 사이의 경계가 여기서 끝난다(슬라이드 8장, 10장).</p>
 
 <h3>직접 해 보기</h3>
 <ul>
- <li><code>../pages/02-tree.html</code> 의 표 앞에 놓인 글자가 나무의 어디에 붙었는지 확인하라.</li>
+ <li><code>../pages/02-tree.html</code> 의 표 안에 놓인 글자가 나무의 어디에 붙었는지 확인하라.</li>
  <li><code>tree_builder.rs</code> 의 <code>step_in_cell</code> 에서 "새 셀이 오면 먼저 이 셀을 닫는다" 부분을 주석 처리하고 다시 실행해 보라(2~3분).</li>
 </ul>
 <p>원본 소스는 아래 <a href="#analysis-tree">소스 분석</a>에서 줄 번호와 함께 읽는다.</p>

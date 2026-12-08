@@ -9,5 +9,7 @@
   { "cmd": "cd ~/toybrowser && cargo run --quiet -- tokens ../pages/01-tokens.html --nows | tail -1", "expect": "-- 118 tokens, 4 parse errors" },
   { "cmd": "cd ~/toybrowser && cargo run --quiet -- tree ../pages/02-tree.html --nows | tail -7 | head -1", "expect": "-- 97 nodes" },
   { "cmd": "cd ~/toybrowser && cargo run --quiet -- css ../pages/04-style.css | tail -1", "expect": "-- 6 rules, 1 parse errors, 1 at-rules skipped" },
-  { "cmd": "cd ~/toybrowser && cargo run --quiet -- layout ../pages/05-style.html --css ../pages/04-style.css --width 200 | tail -1", "expect": "viewport width 200 px" }
+  { "cmd": "cd ~/toybrowser && cargo run --quiet -- layout ../pages/05-style.html --css ../pages/04-style.css --width 200 | tail -1", "expect": "viewport width 200 px" },
+  { "cmd": "cd ~/toybrowser && printf '<!DOCTYPE html>\\n<html><body><div class=\"t\"><p id=\"a\">A</p></div><div><p class=\"t\" id=\"b\">B</p></div></body></html>\\n' > /tmp/t.html && printf 'div .t { color: red }\\ndiv > p { color: blue }\\n' > /tmp/t.css && cargo run --quiet -- style /tmp/t.html --css /tmp/t.css > /tmp/t.out; echo descendant=$(grep -A4 '^p#b\\.t' /tmp/t.out | grep -c 'div \\.t') child=$(grep -A4 '^p#a' /tmp/t.out | grep -c 'div > p') wrong=$(grep -A4 '^div\\.t' /tmp/t.out | grep -c 'div \\.t')", "expect": "descendant=1 child=1 wrong=0" },
+  { "cmd": "cd ~/toybrowser && sed 's/^h1, \\.title {/h1, div .title {/' ../pages/04-style.css > /tmp/ex.css && n=$(cargo run --quiet -- style ../pages/05-style.html --css /tmp/ex.css | grep -A5 '^p\\.title' | grep -c 'div \\.title.*specificity (0,1,1)'); echo exercise=$n", "expect": "exercise=1" }
 ]

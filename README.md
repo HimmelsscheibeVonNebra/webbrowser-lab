@@ -43,7 +43,7 @@ examples-meta/<class>.json   예제: 보일 소스, ▶ 단계, 기대 출력
 class-notes/<class>.html     강의 내용 (허용 태그만)
 analysis/<class>.json        소스 분석: 파일·줄 범위·해설 (생성기가 실제 줄과 대조한다)
 course/pages/            게스트 ~/pages: 예제 HTML·CSS
-course/toybrowser/       게스트 ~/toybrowser: 장난감 브라우저 (크레이트 하나, 외부 의존성 없음, 5,392줄)
+course/toybrowser/       게스트 ~/toybrowser: 장난감 브라우저 (크레이트 하나, 외부 의존성 없음, 5,395줄)
 course/toybrowser/target/  게스트 안에서 만든 빌드 결과 — initramfs 에 미리 넣는다 (아래 "이미지 다시 만들기")
 rootfs/overlay/          게스트의 시스템 파일 (init, inittab, 프로필, ~/.cargo/config.toml)
 rootfs/toolchain-links.tsv  initramfs 가 툴체인으로 걸 링크의 목록 (rust-lab 의 것)
@@ -106,7 +106,7 @@ python3 scripts/repack-initramfs.py                      # 3) 소스 + 빌드 �
 ## 시험
 
 ```sh
-node tests/boot-test.mjs        # 부팅 + tests/boot.json 의 11가지 검사 (rustc, cargo, 예제 실행)
+node tests/boot-test.mjs        # 부팅 + tests/boot.json 의 13가지 검사 (rustc, cargo, 예제 실행, 셀렉터 결합자)
 node tests/examples-test.mjs    # 모든 예제의 ▶ 단계를 게스트 안에서 실제로 실행
 node tests/pages-test.mjs       # 생성된 페이지의 링크·발췌·심볼 검사
 ```
@@ -165,6 +165,12 @@ musl `musl-MIT.txt`, BusyBox `GPL-2.0.txt`, rustc·cargo·표준 라이브러리
   소스 분석 구조의 발췌가 원본 줄 번호(`states.rs` 49–60)와 함께 그려지고 파일·심볼 링크가 있었다.
   화면: `docs/screenshots/01-tokens-vm.png`, `02-tokens-analysis.png`, `03-hub.png`.
 - 장난감 브라우저의 출력이 호스트(rustc 1.97.1)와 게스트에서 같은지 `tests/boot.json`·`examples-test` 의 기대 문자열로 확인.
+
+한 것(2026-12-08~09, 배포 뒤):
+
+- 이미지를 다시 만든 뒤(툴체인 링크를 목록 파일로 옮김, 장난감 브라우저의 셀렉터 결함을 고침): `boot-test` 13/13
+  (결합자가 든 셀렉터가 올바른 요소에 맞는지 보는 검사 두 개를 더했다), `examples-test` 11/11.
+- 공개 주소의 `tokens` 장을 헤드리스 Chrome 에서 열어 가상 머신이 10.6초에 준비됨이 되고 ▶ 단추가 터미널에 명령을 넣는지 확인.
 
 하지 않은 것:
 

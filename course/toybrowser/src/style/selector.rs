@@ -122,6 +122,9 @@ pub fn parse_selector(tokens: &[Token]) -> Result<Selector, String> {
         .collect::<String>()
         .trim()
         .to_string();
+    // 토큰은 왼쪽부터 읽었지만 매칭은 오른쪽부터 한다: compounds[0] 이 맨 오른쪽이 되도록 뒤집는다.
+    compounds.reverse();
+    combinators.reverse();
     Ok(Selector { compounds, combinators, text })
 }
 

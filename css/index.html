@@ -691,7 +691,7 @@
 <span class="ln">}</span></code></pre>
     </details>
     <details class="source" data-path="home/student/toybrowser/src/css/stylesheet.rs">
-      <summary>src/style/selector.rs <span class="muted src-lines" data-lines="144">144줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>src/style/selector.rs <span class="muted src-lines" data-lines="147">147줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
       <pre class="code"><code><span class="ln">//! 셀렉터 — Stylo(`selectors/parser.rs`)의 `Selector`·`Component`·`Combinator`·`Specificity` 축소판.</span>
 <span class="ln">//!</span>
 <span class="ln">//! Stylo 의 셀렉터는 `Component` 하나가 단순 셀렉터·결합자 둘 다 나타내는 평평한 목록이고,</span>
@@ -816,6 +816,9 @@
 <span class="ln">        .collect::&lt;String&gt;()</span>
 <span class="ln">        .trim()</span>
 <span class="ln">        .to_string();</span>
+<span class="ln">    // 토큰은 왼쪽부터 읽었지만 매칭은 오른쪽부터 한다: compounds[0] 이 맨 오른쪽이 되도록 뒤집는다.</span>
+<span class="ln">    compounds.reverse();</span>
+<span class="ln">    combinators.reverse();</span>
 <span class="ln">    Ok(Selector { compounds, combinators, text })</span>
 <span class="ln">}</span>
 <span class="ln"> </span>
@@ -1325,19 +1328,19 @@
 
 <h3>파서: 공백을 건너뛰는 next()</h3>
 <p>cssparser 의 <code>Parser::next()</code> 는 공백과 주석을 건너뛴 다음 토큰을 돌려준다. 선택자처럼 공백이 뜻을 갖는
-곳은 <code>next_including_whitespace_and_comments()</code> 를 쓴다 — 장난감의 <code>next_including_whitespace()</code> 와
-같은 이유로. 또 하나 중요한 도구는 <code>try_parse</code> 다: 파서의 위치를 저장해 두었다가 실패하면 되감는다.
+곳은 <code>next_including_whitespace()</code> 를 쓴다 — 장난감도 같은 이름을 쓴다.
+또 하나 중요한 도구는 <code>try_parse</code> 다: 파서의 위치를 저장해 두었다가 실패하면 되감는다.
 "여러 문법 중 하나에 맞는지"를 시도하는 모든 곳에서 쓰인다.</p>
 
 <h3>규칙 조립: 트레이트로 갈라 끼우기</h3>
-<p>cssparser 는 규칙의 <em>의미</em>를 모른 채 목록만 읽는다. 사용자가 구현할 트레이트가 둘이다.</p>
+<p>cssparser 는 규칙의 <em>의미</em>를 모른 채 목록만 읽는다. 사용자가 구현할 트레이트가 셋이다.</p>
 <ul>
  <li><code>AtRuleParser</code>: <code>@media</code>, <code>@import</code> … 이름을 받고 전처리(prelude)를 읽는다. 모르는 @규칙은 <code>Err</code> 로 돌려주면 통째로 건너뛴다.</li>
  <li><code>QualifiedRuleParser</code>·<code>DeclarationParser</code>: <code>선택자 { … }</code> 의 전처리와 블록 안의 선언 <code>이름: 값</code> 을 읽는다.</li>
 </ul>
 <p>Stylo 의 <code>rule_parser.rs</code> 가 이 트레이트들을 구현한다(<code>TopLevelRuleParser</code>, <code>NestedRuleParser</code>).
-<code>parse_value</code> 가 <code>Err</code> 를 돌려주면 cssparser 가 그 선언만 버리고 다음 선언으로 간다 — 그래서
-<code>border: 1px solid red</code> 를 모르는 장난감도 나머지 선언은 살아 남는다.</p>
+<code>parse_value</code> 가 <code>Err</code> 를 돌려주면 cssparser 가 그 선언만 버리고 다음 선언으로 간다 — 장난감도 같은 원칙으로
+<code>border: 1px solid red</code> 를 스타일 적용(<code>ComputedValues::apply</code>)에서 무시하고 나머지 선언을 살린다.</p>
 
 <h3>실습에서 볼 것</h3>
 <ul>
