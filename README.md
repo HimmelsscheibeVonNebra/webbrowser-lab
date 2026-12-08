@@ -7,6 +7,8 @@
 
 Servo 자체는 가상 머신 안에서 돌지 않는다(가상 머신이 감당할 크기가 아니다). 손님은 장난감 브라우저를 돌리고, 분석은 Servo 의 소스를 읽는다.
 
+공개 주소: <https://himmelsscheibevonnebra.github.io/webbrowser-lab/>
+
 ## 로컬에서 열기
 
 `file://` 로는 열 수 없다(WASM·이미지를 못 읽는다). 꼭 웹 서버로 연다.
@@ -44,6 +46,7 @@ course/pages/            게스트 ~/pages: 예제 HTML·CSS
 course/toybrowser/       게스트 ~/toybrowser: 장난감 브라우저 (크레이트 하나, 외부 의존성 없음, 5,392줄)
 course/toybrowser/target/  게스트 안에서 만든 빌드 결과 — initramfs 에 미리 넣는다 (아래 "이미지 다시 만들기")
 rootfs/overlay/          게스트의 시스템 파일 (init, inittab, 프로필, ~/.cargo/config.toml)
+rootfs/toolchain-links.tsv  initramfs 가 툴체인으로 걸 링크의 목록 (rust-lab 의 것)
 images/                  게스트 이미지
 src/                     분석 대상 원본 소스 (고치지 않은 원본, 636 파일)
 src.manifest.json        src/ 의 영역별 파일 목록
@@ -81,8 +84,9 @@ python3 scripts/repack-initramfs.py   # images/rootfs.cpio.gz 다시 만들기
 
 ## 이미지 다시 만들기
 
-`images/base.cpio.gz`, `images/bzImage`, `images/9p/`, `rootfs/generated/` 는 rust-lab 의 것을 그대로 복사했다
-(디렉터리 이름만 바꿨다). 툴체인을 갈아 끼우는 일은 이 사이트의 범위가 아니다.
+`images/base.cpio.gz`, `images/bzImage`, `images/9p/`, `rootfs/toolchain-links.tsv`, `rootfs/generated/` 는 rust-lab 의 것을 그대로 복사했다
+(디렉터리 이름만 바꿨다). 툴체인으로 가는 링크는 심볼릭 링크가 아니라 `rootfs/toolchain-links.tsv` 의 목록이고 이미지에 들어갈 때
+만들어진다. 저장소에 밖을 가리키는 심볼릭 링크를 두면 GitHub Pages 빌드가 깨진다. 툴체인을 갈아 끼우는 일은 이 사이트의 범위가 아니다.
 
 `course/toybrowser/target/` 을 갱신하려면(장난감 브라우저 소스를 고친 뒤):
 
@@ -140,6 +144,7 @@ v86 1.9 MB + 커널 3.9 MB + initramfs 6.7 MB + `src-index.json` 2.6 MB + 9p 툴
 | html5ever, markup5ever, web_atoms, tendril, rcdom, ipc-channel | **MIT OR Apache-2.0** | 각 `LICENSE-MIT` · `LICENSE-APACHE` |
 
 html5ever 계열은 MPL-2.0 이 **아니다** — 라이선스 파일은 `MIT OR Apache-2.0` 이라고 적고 있다.
+MPL-2.0 원문은 `LICENSES/MPL-2.0.txt`, MIT·Apache-2.0 원문은 `LICENSES/Rust-MIT.txt`·`LICENSES/Rust-APACHE-2.0.txt` 에 있다(표준 문구).
 정확한 버전·커밋·sha256 은 `docs/sources.md` 에 있다.
 
 게스트 이미지에 들어가는 2진 파일의 라이선스 원문은 `LICENSES/`에 모여 있다(색인 `LICENSES/README.md`): Linux 커널 `GPL-2.0.txt`·`Linux-COPYING.txt`·`Linux-syscall-note.txt`,

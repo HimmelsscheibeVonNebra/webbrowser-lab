@@ -14,6 +14,8 @@
 | `Rust-MIT.txt` + `Rust-APACHE-2.0.txt` | rustc·cargo·표준 라이브러리 | MIT OR Apache-2.0 |
 | `GPL-3.0.txt` + `GCC-exception-3.1.txt` | GCC, binutils, GDB, make | GPL-3.0 (GCC의 런타임 라이브러리에는 예외 적용) |
 | `LGPL-2.1.txt` | glibc, strace | LGPL-2.1 이상 |
+| `MPL-2.0.txt` | Servo·Stylo·cssparser·WebRender·SpiderMonkey 의 소스(`src/` 의 발췌) — Browser Lab | MPL-2.0 |
+| `MINIX-LICENSE.txt` | MINIX 3.3.0 소스(`src/`)와 공식 ISO 로 만든 게스트 이미지(`images/`) — MINIX Lab. 이미지의 NetBSD 계열 사용자 공간은 각 파일 머리말의 라이선스를 따른다 | BSD 형(MINIX LICENSE) |
 
 주의 — strace: upstream의 `COPYING`은 **LGPL-2.1-or-later**를 명시하지만 Alpine 3.24의 APKINDEX는 `BSD-3-Clause`라고 적어 두 가지 표기가 있다. 라이선스는 upstream의 `COPYING`을 따른다.
 
@@ -24,6 +26,7 @@
 - v86, xterm.js: 사이트에 이미 들어 있는 파일(`build/LICENSE.v86`, `vendor/xterm/LICENSE`)과 같은 내용.
 - GPL-2.0·`COPYING`·시스템 콜 노트: Linux 6.12.40 소스 트리의 `LICENSES/preferred/GPL-2.0`, `COPYING`,
   `LICENSES/exceptions/Linux-syscall-note`. 커널의 `COPYING`은 496바이트짜리 안내문이며 전문은 `LICENSES/preferred/`에 있다.
+- MPL-2.0: cssparser 소스의 `LICENSE`(Mozilla 의 표준 원문). MINIX LICENSE: MINIX 3.3.0 소스 clone 최상위의 `LICENSE`.
 - musl: musl 1.2.6 소스의 `COPYRIGHT`. Rust: rust-src 1.97.1의 `LICENSE-MIT`, `LICENSE-APACHE`.
 - LGPL-3.0, GPL-3.0, LGPL-2.1: gnu.org의 원문(파일 이름에 구성 요소를 붙이지 않았다: 같은 원문을 여러 구성 요소가 쓴다)(`https://www.gnu.org/licenses/`). GCC 예외 3.1: SPDX 라이선스 목록의 원문.
 

@@ -2,7 +2,10 @@
 """Builds images/rootfs.cpio.gz (the initramfs the browser VM boots):
 
     images/base.cpio.gz        Alpine base: musl, BusyBox, nano
-  + rootfs/generated/          links into the 9p toolchain (rustc, cargo, gcc)
+  + rootfs/toolchain-links.tsv  links into the 9p toolchain (rustc, cargo, gcc), as a
+                                list: links that point outside the repository break
+                                the GitHub Pages build
+  + rootfs/generated/         etc/rust-version (the login banner)
   + rootfs/overlay/            the lab's own system files (owned by root)
   + course/                    -> /home/student (owned by student; "target" dirs are skipped)
 
@@ -13,8 +16,9 @@ root: the cpio archive is written directly, with a fixed modification time, so
 the same inputs always give the same image.
 
 Where the pieces come from (read docs/WORKLOG.md): images/base.cpio.gz,
-images/bzImage, images/9p/ and rootfs/generated/ were copied unchanged from
-rust-lab (rust_lang/rust-lab/images), whose scripts/build-images.sh made them
+images/bzImage, images/9p/, rootfs/toolchain-links.tsv and rootfs/generated/
+were copied unchanged from rust-lab (rust_lang/rust-lab), whose
+scripts/build-images.sh made them
 from Ubuntu 26.10 i386 packages (rustc 1.97.1) and python-lab's Alpine base.
 Rebuilding the toolchain from scratch is rust-lab's build-images.sh, run with
 this site's directories; it was NOT re-run for this site.
@@ -99,12 +103,17 @@ def main():
     check_prebuilt_target()
     generated = os.path.join(REPO, "rootfs/generated")
     if not os.path.isdir(generated):
-        sys.exit("rootfs/generated is missing: it holds the links into the 9p toolchain (copied from rust-lab)")
+        sys.exit("rootfs/generated is missing: it holds etc/rust-version (copied from rust-lab)")
+    links_file = os.path.join(REPO, "rootfs/toolchain-links.tsv")
+    if not os.path.isfile(links_file):
+        sys.exit("rootfs/toolchain-links.tsv is missing: it holds the links into the 9p toolchain (copied from rust-lab)")
+    with open(links_file, encoding="utf-8") as f:
+        links = [line.rstrip("\n").split("\t") for line in f if line.strip() and not line.startswith("#")]
     overlay = os.path.join(REPO, "rootfs/overlay")
     course = os.path.join(REPO, "course")
 
     base = gzip.decompress(open(BASE, "rb").read())
-    replace = set()
+    replace = {path for path, _ in links}
     for top in (overlay, generated):
         for d, dirs, files in os.walk(top):
             for n in files + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
@@ -161,9 +170,27 @@ def main():
                 ino += 1
                 added += 1
 
-    # overlay without home/student (root), then home/student from course + overlay (student).
+    def add_dirs(path):
+        """Adds the directories above an entry: the kernel does not create them."""
+        nonlocal ino, added
+        parts = path.split("/")[:-1]
+        for i in range(1, len(parts) + 1):
+            dname = "/".join(parts[:i])
+            if dname not in kept_names:
+                kept_names.add(dname)
+                out.append(entry(ino, stat.S_IFDIR | 0o755, 0, 0, MTIME, dname))
+                ino += 1
+                added += 1
+
+    # the toolchain links (root), then overlay without home/student (root), then
+    # home/student from course + overlay (student).
     # course/toybrowser/target/ is KEPT on purpose: it is the prebuilt target/ made inside the
     # guest by scripts/prebuild-toy.mjs, so an unmodified `cargo run` is fresh (~1 s).
+    for path, target in links:
+        add_dirs(path)
+        out.append(entry(ino, stat.S_IFLNK | 0o777, 0, 0, MTIME, path, target.encode()))
+        ino += 1
+        added += 1
     add_tree(generated, "", 0, 0)
     add_tree(overlay, "", 0, 0, skip=lambda rel: rel == "home" or rel.startswith("home/"))
     add_tree(

@@ -5,9 +5,9 @@
  "reading": [
   {
    "title": { "ko": "matches_selector: 매칭의 공개 입구와 세 값의 논리" },
-   "text": { "ko": "<p>공개 함수는 내부 함수 <code>matches_selector_kleene</code> 를 부르고 그 결과를 참·거짓으로 바꾼다. <em>Kleene</em> 이라는 이름은 세 값(참·거짓·모름)의 논리다 — <code>:hover</code> 같은 상태에 의존하는 가상 클래스는 다른 요소의 상태를 바꾸는 도중에는 답을 알 수 없어 <code>Unknown</code> 이 될 수 있다. 장난감은 상태 가상 클래스가 없으니 <code>bool</code> 로 충분하다.</p>" },
+   "text": { "ko": "<p>공개 함수는 내부 함수 <code>matches_selector_kleene</code> 를 부르고 그 결과를 참·거짓으로 바꾼다. <em>Kleene</em> 이라는 이름은 세 값(참·거짓·모름)의 논리다 — <code>:has()</code> 처럼 계산이 비싼 가상 클래스는 스타일 무효화(invalidation)의 전후 비교 도중에는 정확히 계산하지 않고 <code>Unknown</code> 이 될 수 있다. 장난감은 <code>:has()</code> 도 전후 비교도 없으니 <code>bool</code> 로 충분하다.</p>" },
    "file": "stylo/selectors/matching.rs",
-   "lines": "259-281",
+   "lines": "259-310",
    "symbols": ["matches_selector", "matches_selector_kleene"],
    "open": true
   },
@@ -15,7 +15,7 @@
    "title": { "ko": "matches_complex_selector_internal: 오른쪽 복합 셀렉터부터" },
    "text": { "ko": "<p>반복자(<code>SelectorIter</code>)에서 맨 오른쪽 복합 셀렉터를 먼저 맞춘다(<code>matches_compound_selector</code>). 결합자가 더 없으면 그 결과가 전체 결과다 — 대부분의 요소는 여기서 끝난다. 결합자가 있으면 <code>next_sequence</code> 로 그것을 꺼내고, 자손 결합자면 조상을 하나씩 올라가며(재귀 호출로) 다음 복합 셀렉터를 찾는다. 반환값 <code>NotMatchedAndRestartFromClosestLaterSibling</code> 은 형제 결합자 최적화를 위한 것이다.</p>" },
    "file": "stylo/selectors/matching.rs",
-   "lines": "843-868",
+   "lines": "843-991",
    "symbols": ["matches_complex_selector_internal", "next_sequence", "matches_compound_selector"],
    "open": true
   },
@@ -23,24 +23,24 @@
    "title": { "ko": "SelectorIter::next_sequence: 결합자를 하나씩 내어 주기" },
    "text": { "ko": "<p>Stylo 의 셀렉터는 복합 셀렉터와 결합자가 한 줄로 이어진 평평한 목록이라, 반복자는 단순 선택자를 다 소비한 뒤에야 결합자를 내어 준다(<code>next_combinator.take()</code>). 장난감은 결합자를 아예 따로 마련한 벡터에 두어 이런 상태 기계가 필요 없게 했다 — 데이터 모양이 코드 모양을 정하는 예다.</p>" },
    "file": "stylo/selectors/parser.rs",
-   "lines": "1502-1504",
+   "lines": "1492-1568",
    "symbols": ["next_sequence"],
    "open": false
   },
   {
    "title": { "ko": "push_applicable_declarations: 요소에 맞는 선언을 규칙 순서로 모은다" },
-   "text": { "ko": "<p>Stylist 의 이 메서드가 요소 하나에 대해 매칭을 돈다. 규칙은 미리 해시 목록(<code>SelectorMap</code>)에 나뉘어 있고, 후보를 거른 뒤 <code>matches_selector</code> 로 확정하여 이긴 규칙의 선언을 <em>캐스케이드 순서대로</em> 쌓는다. 스타일시트 원천·중요도·명시성·소스 순서가 여기서 이미 순서로 굳어진다. 장난감의 <code>style_document</code> 안의 <code>for … in rules</code> 반복이 같은 일을 하는 가장 단순한 형태다.</p>" },
+   "text": { "ko": "<p>Stylist 의 이 메서드가 요소 하나에 대해 매칭을 돈다. 규칙은 미리 해시 목록(<code>SelectorMap</code>)에 나뉘어 있고, 후보를 거른 뒤 <code>matches_selector</code> 로 확정하여 이긴 규칙의 선언을 <em>캐스케이드 순서대로</em> 쌓는다. 스타일시트 원천·명시성·소스 순서가 여기서 이미 순서로 굳어진다(중요도는 규칙 트리에 넣을 때 가린다). 장난감의 <code>style_document</code> 가 부르는 <code>visit</code> 안의 <code>for … in rules</code> 반복이 같은 일을 하는 가장 단순한 형태다.</p>" },
    "file": "stylo/style/stylist.rs",
-   "lines": "1744-1760",
-   "symbols": ["push_applicable_declarations"],
+   "lines": "1744-1782",
+   "symbols": ["push_applicable_declarations", "RuleCollector"],
    "open": false
   },
   {
    "title": { "ko": "cascade: 규칙 노드에서 계산된 스타일 하나로" },
    "text": { "ko": "<p>입력을 보면 이 함수가 무엇을 조합하는지 알 수 있다: 규칙 트리의 한 노드(<code>StrongRuleNode</code>), 부모의 계산된 스타일, 그리고 캐시(<code>RuleCache</code>). 즉 계산된 스타일은 (맞은 규칙 목록, 부모 스타일)의 함수고, 그래서 같은 규칙 목록을 가진 요소끼리 결과를 공유할 수 있다. 본문은 <code>cascade_rules</code> 와 <code>apply_declarations</code> 의 두 단계다(슬라이드 17장).</p>" },
    "file": "stylo/style/properties/cascade.rs",
-   "lines": "81-108",
-   "symbols": ["cascade", "cascade_rules", "apply_declarations"],
+   "lines": "81-118",
+   "symbols": ["cascade", "cascade_rules", "StrongRuleNode", "RuleCache"],
    "open": true
   }
  ]

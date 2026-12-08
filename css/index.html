@@ -872,13 +872,13 @@
         <div class="read-head">
           <span class="read-n">1</span>
           <h3>Token: CSS Syntax 3 의 토큰 목록</h3>
-          <a class="read-where" href="#src=cssparser/src/tokenizer.rs:21" title="소스 뷰어에서 열기"><code>cssparser/src/tokenizer.rs</code> 21–50 ↗</a>
+          <a class="read-where" href="#src=cssparser/src/tokenizer.rs:21" title="소스 뷰어에서 열기"><code>cssparser/src/tokenizer.rs</code> 21–142 ↗</a>
           <span class="read-syms"><a href="#sym=Token"><code>Token</code></a></span>
         </div>
-        <div class="read-text"><p>변형마다 스펙의 토큰 다이어그램으로 연결되는 주석이 붙어 있다. 수명 <code>'a</code> 로 입력 문자열을 빌려 읽는다(<code>CowRcStr&lt;'a&gt;</code>) — 토큰화 단계에서 문자열을 새로 만들지 않는다. 장난감의 <code>Token</code> 은 이 목록에서 Ident·Function·AtKeyword·Hash·String·Delim·Number·Percentage·Dimension·구두점만 남긴 것이다. 함수 토큰의 값에 여는 괄호가 들어 있지 않다는 주석도 보라.</p></div>
+        <div class="read-text"><p>대부분의 변형에 스펙의 토큰 다이어그램으로 연결되는 주석이 붙어 있다. 수명 <code>'a</code> 로 입력 문자열을 빌려 읽는다(<code>CowRcStr&lt;'a&gt;</code>) — 토큰화 단계에서 가능하면 문자열을 새로 만들지 않는다. 장난감의 <code>Token</code> 은 이 목록에서 Ident·Function·AtKeyword·Hash·Str·Delim·Number·Percentage·Dimension·구두점 등을 남긴 것이다. 함수 토큰의 값에 여는 괄호가 들어 있지 않다는 주석도 보라.</p></div>
         <details class="read-excerpt" open>
-          <summary>원본 발췌 21–50 · 30줄</summary>
-          <pre class="code excerpt" data-src="cssparser/src/tokenizer.rs" data-from="21" data-to="50"><code><span class="ln" data-n="21">pub enum Token&lt;'a&gt; {</span>
+          <summary>원본 발췌 21–142 · 122줄</summary>
+          <pre class="code excerpt" data-src="cssparser/src/tokenizer.rs" data-from="21" data-to="142"><code><span class="ln" data-n="21">pub enum Token&lt;'a&gt; {</span>
 <span class="ln" data-n="22">    /// A [`&lt;ident-token&gt;`](https://drafts.csswg.org/css-syntax/#ident-token-diagram)</span>
 <span class="ln" data-n="23">    Ident(CowRcStr&lt;'a&gt;),</span>
 <span class="ln" data-n="24"> </span>
@@ -907,20 +907,120 @@
 <span class="ln" data-n="47">    /// The value does not include the `url(` `)` markers.  Note that `url( &lt;string-token&gt; )` is represented by a</span>
 <span class="ln" data-n="48">    /// `Function` token.</span>
 <span class="ln" data-n="49">    UnquotedUrl(CowRcStr&lt;'a&gt;),</span>
-<span class="ln" data-n="50"> </span></code></pre>
+<span class="ln" data-n="50"> </span>
+<span class="ln" data-n="51">    /// A `&lt;delim-token&gt;`</span>
+<span class="ln" data-n="52">    Delim(char),</span>
+<span class="ln" data-n="53"> </span>
+<span class="ln" data-n="54">    /// A [`&lt;number-token&gt;`](https://drafts.csswg.org/css-syntax/#number-token-diagram)</span>
+<span class="ln" data-n="55">    Number {</span>
+<span class="ln" data-n="56">        /// Whether the number had a `+` or `-` sign.</span>
+<span class="ln" data-n="57">        ///</span>
+<span class="ln" data-n="58">        /// This is used is some cases like the &lt;An+B&gt; micro syntax. (See the `parse_nth` function.)</span>
+<span class="ln" data-n="59">        has_sign: bool,</span>
+<span class="ln" data-n="60"> </span>
+<span class="ln" data-n="61">        /// The value as a float</span>
+<span class="ln" data-n="62">        value: f32,</span>
+<span class="ln" data-n="63"> </span>
+<span class="ln" data-n="64">        /// If the origin source did not include a fractional part, the value as an integer.</span>
+<span class="ln" data-n="65">        int_value: Option&lt;i32&gt;,</span>
+<span class="ln" data-n="66">    },</span>
+<span class="ln" data-n="67"> </span>
+<span class="ln" data-n="68">    /// A [`&lt;percentage-token&gt;`](https://drafts.csswg.org/css-syntax/#percentage-token-diagram)</span>
+<span class="ln" data-n="69">    Percentage {</span>
+<span class="ln" data-n="70">        /// Whether the number had a `+` or `-` sign.</span>
+<span class="ln" data-n="71">        has_sign: bool,</span>
+<span class="ln" data-n="72"> </span>
+<span class="ln" data-n="73">        /// The value as a float, divided by 100 so that the nominal range is 0.0 to 1.0.</span>
+<span class="ln" data-n="74">        unit_value: f32,</span>
+<span class="ln" data-n="75"> </span>
+<span class="ln" data-n="76">        /// If the origin source did not include a fractional part, the value as an integer.</span>
+<span class="ln" data-n="77">        /// It is **not** divided by 100.</span>
+<span class="ln" data-n="78">        int_value: Option&lt;i32&gt;,</span>
+<span class="ln" data-n="79">    },</span>
+<span class="ln" data-n="80"> </span>
+<span class="ln" data-n="81">    /// A [`&lt;dimension-token&gt;`](https://drafts.csswg.org/css-syntax/#dimension-token-diagram)</span>
+<span class="ln" data-n="82">    Dimension {</span>
+<span class="ln" data-n="83">        /// Whether the number had a `+` or `-` sign.</span>
+<span class="ln" data-n="84">        ///</span>
+<span class="ln" data-n="85">        /// This is used is some cases like the &lt;An+B&gt; micro syntax. (See the `parse_nth` function.)</span>
+<span class="ln" data-n="86">        has_sign: bool,</span>
+<span class="ln" data-n="87"> </span>
+<span class="ln" data-n="88">        /// The value as a float</span>
+<span class="ln" data-n="89">        value: f32,</span>
+<span class="ln" data-n="90"> </span>
+<span class="ln" data-n="91">        /// If the origin source did not include a fractional part, the value as an integer.</span>
+<span class="ln" data-n="92">        int_value: Option&lt;i32&gt;,</span>
+<span class="ln" data-n="93"> </span>
+<span class="ln" data-n="94">        /// The unit, e.g. &quot;px&quot; in `12px`</span>
+<span class="ln" data-n="95">        unit: CowRcStr&lt;'a&gt;,</span>
+<span class="ln" data-n="96">    },</span>
+<span class="ln" data-n="97"> </span>
+<span class="ln" data-n="98">    /// A [`&lt;whitespace-token&gt;`](https://drafts.csswg.org/css-syntax/#whitespace-token-diagram)</span>
+<span class="ln" data-n="99">    WhiteSpace(&amp;'a str),</span>
+<span class="ln" data-n="100"> </span>
+<span class="ln" data-n="101">    /// A comment.</span>
+<span class="ln" data-n="102">    ///</span>
+<span class="ln" data-n="103">    /// The CSS Syntax spec does not generate tokens for comments,</span>
+<span class="ln" data-n="104">    /// But we do, because we can (borrowed &amp;str makes it cheap).</span>
+<span class="ln" data-n="105">    ///</span>
+<span class="ln" data-n="106">    /// The value does not include the `/*` `*/` markers.</span>
+<span class="ln" data-n="107">    Comment(&amp;'a str),</span>
+<span class="ln" data-n="108"> </span>
+<span class="ln" data-n="109">    /// A `:` `&lt;colon-token&gt;`</span>
+<span class="ln" data-n="110">    Colon, // :</span>
+<span class="ln" data-n="111"> </span>
+<span class="ln" data-n="112">    /// A `;` `&lt;semicolon-token&gt;`</span>
+<span class="ln" data-n="113">    Semicolon, // ;</span>
+<span class="ln" data-n="114"> </span>
+<span class="ln" data-n="115">    /// A `,` `&lt;comma-token&gt;`</span>
+<span class="ln" data-n="116">    Comma, // ,</span>
+<span class="ln" data-n="117"> </span>
+<span class="ln" data-n="118">    /// A `~=` [`&lt;include-match-token&gt;`](https://drafts.csswg.org/css-syntax/#include-match-token-diagram)</span>
+<span class="ln" data-n="119">    IncludeMatch,</span>
+<span class="ln" data-n="120"> </span>
+<span class="ln" data-n="121">    /// A `|=` [`&lt;dash-match-token&gt;`](https://drafts.csswg.org/css-syntax/#dash-match-token-diagram)</span>
+<span class="ln" data-n="122">    DashMatch,</span>
+<span class="ln" data-n="123"> </span>
+<span class="ln" data-n="124">    /// A `^=` [`&lt;prefix-match-token&gt;`](https://drafts.csswg.org/css-syntax/#prefix-match-token-diagram)</span>
+<span class="ln" data-n="125">    PrefixMatch,</span>
+<span class="ln" data-n="126"> </span>
+<span class="ln" data-n="127">    /// A `$=` [`&lt;suffix-match-token&gt;`](https://drafts.csswg.org/css-syntax/#suffix-match-token-diagram)</span>
+<span class="ln" data-n="128">    SuffixMatch,</span>
+<span class="ln" data-n="129"> </span>
+<span class="ln" data-n="130">    /// A `*=` [`&lt;substring-match-token&gt;`](https://drafts.csswg.org/css-syntax/#substring-match-token-diagram)</span>
+<span class="ln" data-n="131">    SubstringMatch,</span>
+<span class="ln" data-n="132"> </span>
+<span class="ln" data-n="133">    /// A `&lt;!--` [`&lt;CDO-token&gt;`](https://drafts.csswg.org/css-syntax/#CDO-token-diagram)</span>
+<span class="ln" data-n="134">    CDO,</span>
+<span class="ln" data-n="135"> </span>
+<span class="ln" data-n="136">    /// A `--&gt;` [`&lt;CDC-token&gt;`](https://drafts.csswg.org/css-syntax/#CDC-token-diagram)</span>
+<span class="ln" data-n="137">    CDC,</span>
+<span class="ln" data-n="138"> </span>
+<span class="ln" data-n="139">    /// A [`&lt;function-token&gt;`](https://drafts.csswg.org/css-syntax/#function-token-diagram)</span>
+<span class="ln" data-n="140">    ///</span>
+<span class="ln" data-n="141">    /// The value (name) does not include the `(` marker.</span>
+<span class="ln" data-n="142">    Function(CowRcStr&lt;'a&gt;),</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">2</span>
           <h3>Parser::next: 공백을 건너뛰는 것과 건너뛰지 않는 것</h3>
-          <a class="read-where" href="#src=cssparser/src/parser.rs:574" title="소스 뷰어에서 열기"><code>cssparser/src/parser.rs</code> 574–612 ↗</a>
-          <span class="read-syms"><a href="#sym=next"><code>next</code></a><a href="#sym=next_including_whitespace_and_comments"><code>next_including_whitespace_and_comments</code></a></span>
+          <a class="read-where" href="#src=cssparser/src/parser.rs:566" title="소스 뷰어에서 열기"><code>cssparser/src/parser.rs</code> 566–635 ↗</a>
+          <span class="read-syms"><a href="#sym=next"><code>next</code></a><a href="#sym=next_including_whitespace"><code>next_including_whitespace</code></a><a href="#sym=next_including_whitespace_and_comments"><code>next_including_whitespace_and_comments</code></a></span>
         </div>
-        <div class="read-text"><p>세 개의 <code>next</code> 가 겹겹이 쌓여 있다. <code>next_including_whitespace_and_comments</code> 가 토크나이저에서 실제로 토큰을 가져오고, 그 위에서 주석을 건너뛰고(<code>next_including_whitespace</code>), 다시 공백을 건너뛴 것이 <code>next</code> 다. 선택자처럼 공백이 결합자로 뜻을 갖는 문맥에서는 가장 아래쪽 함수를 쓴다. 또 하나 눈여겨볼 것은 <code>at_start_of</code> 다 — 함수·괄호·대괄호의 내용을 읽다가 멈추면, 다음에 그 블록의 끝까지 자동으로 건너뛴다. 선언 하나가 실패해도 다음 선언이 살아 남는 이유의 절반이 여기 있다.</p></div>
+        <div class="read-text"><p>세 개의 <code>next</code> 가 겹겹이 쌓여 있다. <code>next_including_whitespace_and_comments</code> 가 토크나이저에서 실제로 토큰을 가져오고, 그 위에서 주석을 건너뛰고(<code>next_including_whitespace</code>), 다시 공백을 건너뛴 것이 <code>next</code> 다. 선택자처럼 공백이 결합자로 뜻을 갖는 문맥에서는 가운데 함수(<code>next_including_whitespace</code>)를 쓴다. 또 하나 눈여겨볼 것은 <code>at_start_of</code> 다 — 함수·괄호·대괄호의 내용을 읽다가 멈추면, 다음에 그 블록의 끝까지 자동으로 건너뛴다. 선언 하나가 실패해도 다음 선언이 살아 남는 이유의 절반이 여기 있다.</p></div>
         <details class="read-excerpt" open>
-          <summary>원본 발췌 574–612 · 39줄</summary>
-          <pre class="code excerpt" data-src="cssparser/src/parser.rs" data-from="574" data-to="612"><code><span class="ln" data-n="574">    /// See the `Parser::parse_nested_block` method to parse the content of functions or blocks.</span>
+          <summary>원본 발췌 566–635 · 70줄</summary>
+          <pre class="code excerpt" data-src="cssparser/src/parser.rs" data-from="566" data-to="635"><code><span class="ln" data-n="566">    /// Return the next token in the input that is neither whitespace or a comment,</span>
+<span class="ln" data-n="567">    /// and advance the position accordingly.</span>
+<span class="ln" data-n="568">    ///</span>
+<span class="ln" data-n="569">    /// After returning a `Function`, `ParenthesisBlock`,</span>
+<span class="ln" data-n="570">    /// `CurlyBracketBlock`, or `SquareBracketBlock` token,</span>
+<span class="ln" data-n="571">    /// the next call will skip until after the matching `CloseParenthesis`,</span>
+<span class="ln" data-n="572">    /// `CloseCurlyBracket`, or `CloseSquareBracket` token.</span>
+<span class="ln" data-n="573">    ///</span>
+<span class="ln" data-n="574">    /// See the `Parser::parse_nested_block` method to parse the content of functions or blocks.</span>
 <span class="ln" data-n="575">    ///</span>
 <span class="ln" data-n="576">    /// This only returns a closing token when it is unmatched (and therefore an error).</span>
 <span class="ln" data-n="577">    #[allow(clippy::should_implement_trait)]</span>
@@ -958,20 +1058,43 @@
 <span class="ln" data-n="609">            return Err(BasicParseError::new(BasicParseErrorKind::EndOfInput));</span>
 <span class="ln" data-n="610">        }</span>
 <span class="ln" data-n="611"> </span>
-<span class="ln" data-n="612">        let token_start_position = self.tokenizer.position();</span></code></pre>
+<span class="ln" data-n="612">        let token_start_position = self.tokenizer.position();</span>
+<span class="ln" data-n="613">        let using_cached_token = self.cached_token.start_position == token_start_position;</span>
+<span class="ln" data-n="614">        let token = if using_cached_token {</span>
+<span class="ln" data-n="615">            let cached_token = &amp;self.cached_token;</span>
+<span class="ln" data-n="616">            self.tokenizer.reset(&amp;cached_token.end_state);</span>
+<span class="ln" data-n="617">            if let Token::Function(ref name) = cached_token.token {</span>
+<span class="ln" data-n="618">                self.tokenizer.see_function(name)</span>
+<span class="ln" data-n="619">            }</span>
+<span class="ln" data-n="620">            &amp;cached_token.token</span>
+<span class="ln" data-n="621">        } else {</span>
+<span class="ln" data-n="622">            let new_token = self.tokenizer.next_unchecked();</span>
+<span class="ln" data-n="623">            self.cached_token = CachedToken {</span>
+<span class="ln" data-n="624">                token: new_token,</span>
+<span class="ln" data-n="625">                start_position: token_start_position,</span>
+<span class="ln" data-n="626">                end_state: self.tokenizer.state(),</span>
+<span class="ln" data-n="627">            };</span>
+<span class="ln" data-n="628">            &amp;self.cached_token.token</span>
+<span class="ln" data-n="629">        };</span>
+<span class="ln" data-n="630"> </span>
+<span class="ln" data-n="631">        if let Some(block_type) = BlockType::opening(token) {</span>
+<span class="ln" data-n="632">            self.at_start_of = Some(block_type);</span>
+<span class="ln" data-n="633">        }</span>
+<span class="ln" data-n="634">        Ok(token)</span>
+<span class="ln" data-n="635">    }</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">3</span>
           <h3>DeclarationParser: 선언의 의미를 아는 쪽이 구현할 트레이트</h3>
-          <a class="read-where" href="#src=cssparser/src/rules_and_declarations.rs:25" title="소스 뷰어에서 열기"><code>cssparser/src/rules_and_declarations.rs</code> 25–45 ↗</a>
-          <span class="read-syms"><a href="#sym=DeclarationParser"><code>DeclarationParser</code></a><a href="#sym=AtRuleParser"><code>AtRuleParser</code></a><a href="#sym=QualifiedRuleParser"><code>QualifiedRuleParser</code></a></span>
+          <a class="read-where" href="#src=cssparser/src/rules_and_declarations.rs:25" title="소스 뷰어에서 열기"><code>cssparser/src/rules_and_declarations.rs</code> 25–57 ↗</a>
+          <span class="read-syms"><a href="#sym=DeclarationParser"><code>DeclarationParser</code></a><a href="#sym=parse_value"><code>parse_value</code></a></span>
         </div>
         <div class="read-text"><p>cssparser 는 <code>이름: 값</code> 의 문법만 알고 그것이 올바른 프로퍼티인지는 모른다. <code>parse_value</code> 에서 <code>Err</code> 를 돌려주면 그 선언 전체가 무효가 된다. 이름 비교는 ASCII 범위에서 대소문자를 가리지 말라는 주석이 규칙이다. Stylo 의 수많은 프로퍼티 파서가 이 한 메서드 뒤에 붙는다.</p></div>
         <details class="read-excerpt" open>
-          <summary>원본 발췌 25–45 · 21줄</summary>
-          <pre class="code excerpt" data-src="cssparser/src/rules_and_declarations.rs" data-from="25" data-to="45"><code><span class="ln" data-n="25">pub trait DeclarationParser&lt;'i&gt; {</span>
+          <summary>원본 발췌 25–57 · 33줄</summary>
+          <pre class="code excerpt" data-src="cssparser/src/rules_and_declarations.rs" data-from="25" data-to="57"><code><span class="ln" data-n="25">pub trait DeclarationParser&lt;'i&gt; {</span>
 <span class="ln" data-n="26">    /// The finished representation of a declaration.</span>
 <span class="ln" data-n="27">    type Declaration;</span>
 <span class="ln" data-n="28"> </span>
@@ -991,20 +1114,32 @@
 <span class="ln" data-n="42">    /// The given `input` is a &quot;delimited&quot; parser</span>
 <span class="ln" data-n="43">    /// that ends wherever the declaration value should end.</span>
 <span class="ln" data-n="44">    /// (In declaration lists, before the next semicolon or end of the current block.)</span>
-<span class="ln" data-n="45">    ///</span></code></pre>
+<span class="ln" data-n="45">    ///</span>
+<span class="ln" data-n="46">    /// If `!important` can be used in a given context,</span>
+<span class="ln" data-n="47">    /// `input.try_parse(parse_important).is_ok()` should be used at the end</span>
+<span class="ln" data-n="48">    /// of the implementation of this method and the result should be part of the return value.</span>
+<span class="ln" data-n="49">    fn parse_value(</span>
+<span class="ln" data-n="50">        &amp;mut self,</span>
+<span class="ln" data-n="51">        _name: CowRcStr&lt;'i&gt;,</span>
+<span class="ln" data-n="52">        _input: &amp;mut Parser&lt;'i&gt;,</span>
+<span class="ln" data-n="53">        _declaration_start: &amp;ParserState,</span>
+<span class="ln" data-n="54">    ) -&gt; Result&lt;Self::Declaration, ParseError&lt;Self::Error&gt;&gt; {</span>
+<span class="ln" data-n="55">        Err(ParseError::unexpected_token())</span>
+<span class="ln" data-n="56">    }</span>
+<span class="ln" data-n="57">}</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">4</span>
           <h3>parse_one_rule: @규칙과 자격 있는 규칙을 가르는 곳</h3>
-          <a class="read-where" href="#src=cssparser/src/rules_and_declarations.rs:450" title="소스 뷰어에서 열기"><code>cssparser/src/rules_and_declarations.rs</code> 450–466 ↗</a>
-          <span class="read-syms"><a href="#sym=parse_one_rule"><code>parse_one_rule</code></a></span>
+          <a class="read-where" href="#src=cssparser/src/rules_and_declarations.rs:450" title="소스 뷰어에서 열기"><code>cssparser/src/rules_and_declarations.rs</code> 450–479 ↗</a>
+          <span class="read-syms"><a href="#sym=parse_one_rule"><code>parse_one_rule</code></a><a href="#sym=parse_at_rule"><code>parse_at_rule</code></a><a href="#sym=parse_qualified_rule"><code>parse_qualified_rule</code></a></span>
         </div>
         <div class="read-text"><p>규칙 하나를 읽는 입구다. 다음 바이트가 <code>@</code> 인지 먼저 보고(아직 소비하지 않는다), 그렇으면 <code>AtRuleParser</code> 의 <code>parse_prelude</code> 로, 아니면 <code>QualifiedRuleParser</code> 의 <code>parse_prelude</code> 로 보낸다. 장난감의 <code>parse_stylesheet</code> 도 <code>AtKeyword</code> 토큰인지로 같은 갈림길을 만든다.</p></div>
         <details class="read-excerpt">
-          <summary>원본 발췌 450–466 · 17줄</summary>
-          <pre class="code excerpt" data-src="cssparser/src/rules_and_declarations.rs" data-from="450" data-to="466"><code><span class="ln" data-n="450">pub fn parse_one_rule&lt;'i, R, P, E&gt;(</span>
+          <summary>원본 발췌 450–479 · 30줄</summary>
+          <pre class="code excerpt" data-src="cssparser/src/rules_and_declarations.rs" data-from="450" data-to="479"><code><span class="ln" data-n="450">pub fn parse_one_rule&lt;'i, R, P, E&gt;(</span>
 <span class="ln" data-n="451">    input: &amp;mut Parser&lt;'i&gt;,</span>
 <span class="ln" data-n="452">    parser: &amp;mut P,</span>
 <span class="ln" data-n="453">) -&gt; Result&lt;R, ParseError&lt;E&gt;&gt;</span>
@@ -1020,21 +1155,33 @@
 <span class="ln" data-n="463">                Token::AtKeyword(ref name) =&gt; Some(name.clone()),</span>
 <span class="ln" data-n="464">                _ =&gt; {</span>
 <span class="ln" data-n="465">                    input.reset(&amp;start);</span>
-<span class="ln" data-n="466">                    None</span></code></pre>
+<span class="ln" data-n="466">                    None</span>
+<span class="ln" data-n="467">                }</span>
+<span class="ln" data-n="468">            }</span>
+<span class="ln" data-n="469">        } else {</span>
+<span class="ln" data-n="470">            None</span>
+<span class="ln" data-n="471">        };</span>
+<span class="ln" data-n="472"> </span>
+<span class="ln" data-n="473">        if let Some(name) = at_keyword {</span>
+<span class="ln" data-n="474">            parse_at_rule(&amp;start, name, input, parser).map_err(|e| e.0)</span>
+<span class="ln" data-n="475">        } else {</span>
+<span class="ln" data-n="476">            parse_qualified_rule(&amp;start, input, parser, /* nested = */ false)</span>
+<span class="ln" data-n="477">        }</span>
+<span class="ln" data-n="478">    })</span>
+<span class="ln" data-n="479">}</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">5</span>
           <h3>Stylo: TopLevelRuleParser 의 @규칙 전처리</h3>
-          <a class="read-where" href="#src=stylo/style/stylesheets/rule_parser.rs:376" title="소스 뷰어에서 열기"><code>stylo/style/stylesheets/rule_parser.rs</code> 376–392 ↗</a>
-          <span class="read-syms"><a href="#sym=parse_prelude"><code>parse_prelude</code></a></span>
+          <a class="read-where" href="#src=stylo/style/stylesheets/rule_parser.rs:377" title="소스 뷰어에서 열기"><code>stylo/style/stylesheets/rule_parser.rs</code> 377–497 ↗</a>
+          <span class="read-syms"><a href="#sym=TopLevelRuleParser"><code>TopLevelRuleParser</code></a><a href="#sym=parse_prelude"><code>parse_prelude</code></a><a href="#sym=parse_block"><code>parse_block</code></a><a href="#sym=AtRulePrelude"><code>AtRulePrelude</code></a></span>
         </div>
-        <div class="read-text"><p>Stylo 의 최상위 규칙 파서다. <code>@charset</code> 은 cssparser 가 이미 처리했으므로 남아 있으면 잘못된 것이고, 그 밖의 이름으로 <code>@import</code>·<code>@media</code>·<code>@namespace</code> … 를 가른다. 반환형이 <code>Result&lt;AtRulePrelude, ParseError&gt;</code> 인 이유는 전처리만 읽고 본문은 <code>AtRuleBodyParser</code> 에게 넘기기 위해서다. 실습의 <code>@media (min-width: 600px)</code> 가 이 함수를 거쳐 중첩 규칙 파서로 들어간다.</p></div>
+        <div class="read-text"><p>Stylo 의 최상위 규칙 파서다. <code>@charset</code> 은 cssparser 가 이미 처리했으므로 남아 있으면 잘못된 것이고, 그 밖의 이름으로 <code>@import</code>·<code>@namespace</code> … 를 가른다. 반환형이 <code>Result&lt;AtRulePrelude, ParseError&gt;</code> 인 이유는 전처리만 읽고 본문은 <code>parse_block</code> 에게 넘기기 위해서다. 실습의 <code>@media (min-width: 600px)</code> 가 이 함수를 거쳐 중첩 규칙 파서로 들어간다.</p></div>
         <details class="read-excerpt" open>
-          <summary>원본 발췌 376–392 · 17줄</summary>
-          <pre class="code excerpt" data-src="stylo/style/stylesheets/rule_parser.rs" data-from="376" data-to="392"><code><span class="ln" data-n="376"> </span>
-<span class="ln" data-n="377">impl&lt;'a, 'i&gt; AtRuleParser&lt;'i&gt; for TopLevelRuleParser&lt;'a, 'i&gt; {</span>
+          <summary>원본 발췌 377–497 · 121줄</summary>
+          <pre class="code excerpt" data-src="stylo/style/stylesheets/rule_parser.rs" data-from="377" data-to="497"><code><span class="ln" data-n="377">impl&lt;'a, 'i&gt; AtRuleParser&lt;'i&gt; for TopLevelRuleParser&lt;'a, 'i&gt; {</span>
 <span class="ln" data-n="378">    type Prelude = AtRulePrelude;</span>
 <span class="ln" data-n="379">    type AtRule = SourcePosition;</span>
 <span class="ln" data-n="380">    type Error = StyleParseErrorKind;</span>
@@ -1049,7 +1196,112 @@
 <span class="ln" data-n="389">        if name.eq_ignore_ascii_case(&quot;charset&quot;) {</span>
 <span class="ln" data-n="390">            self.dom_error = Some(RulesMutateError::HierarchyRequest);</span>
 <span class="ln" data-n="391">            return Err(ParseError::custom(</span>
-<span class="ln" data-n="392">                StyleParseErrorKind::UnexpectedCharsetRule,</span></code></pre>
+<span class="ln" data-n="392">                StyleParseErrorKind::UnexpectedCharsetRule,</span>
+<span class="ln" data-n="393">            ));</span>
+<span class="ln" data-n="394">        }</span>
+<span class="ln" data-n="395"> </span>
+<span class="ln" data-n="396">        let Some(rule_type) = AtRuleType::from_name(&amp;name, &amp;self.context) else {</span>
+<span class="ln" data-n="397">            return Err(ParseError::from_basic_kind(</span>
+<span class="ln" data-n="398">                BasicParseErrorKind::AtRuleInvalid,</span>
+<span class="ln" data-n="399">            ));</span>
+<span class="ln" data-n="400">        };</span>
+<span class="ln" data-n="401"> </span>
+<span class="ln" data-n="402">        match rule_type {</span>
+<span class="ln" data-n="403">            AtRuleType::Import =&gt; {</span>
+<span class="ln" data-n="404">                if !self.check_state(State::Imports) {</span>
+<span class="ln" data-n="405">                    return Err(ParseError::custom(</span>
+<span class="ln" data-n="406">                        StyleParseErrorKind::UnexpectedImportRule,</span>
+<span class="ln" data-n="407">                    ));</span>
+<span class="ln" data-n="408">                }</span>
+<span class="ln" data-n="409"> </span>
+<span class="ln" data-n="410">                if let AllowImportRules::No = self.allow_import_rules {</span>
+<span class="ln" data-n="411">                    return Err(ParseError::custom(</span>
+<span class="ln" data-n="412">                        StyleParseErrorKind::DisallowedImportRule,</span>
+<span class="ln" data-n="413">                    ));</span>
+<span class="ln" data-n="414">                }</span>
+<span class="ln" data-n="415"> </span>
+<span class="ln" data-n="416">                // FIXME(emilio): We should always be able to have a loader</span>
+<span class="ln" data-n="417">                // around! See bug 1533783.</span>
+<span class="ln" data-n="418">                if self.loader.is_none() {</span>
+<span class="ln" data-n="419">                    error!(&quot;Saw @import rule, but no way to trigger the load&quot;);</span>
+<span class="ln" data-n="420">                    return Err(ParseError::custom(</span>
+<span class="ln" data-n="421">                        StyleParseErrorKind::UnexpectedImportRule,</span>
+<span class="ln" data-n="422">                    ));</span>
+<span class="ln" data-n="423">                }</span>
+<span class="ln" data-n="424"> </span>
+<span class="ln" data-n="425">                let url_string = input.expect_url_or_string()?.as_ref().to_owned();</span>
+<span class="ln" data-n="426">                let url =</span>
+<span class="ln" data-n="427">                    CssUrl::new_from_untainted_string(url_string, &amp;self.context, CorsMode::None);</span>
+<span class="ln" data-n="428"> </span>
+<span class="ln" data-n="429">                let (layer, supports) =</span>
+<span class="ln" data-n="430">                    ImportRule::parse_layer_and_supports(input, &amp;mut self.context);</span>
+<span class="ln" data-n="431"> </span>
+<span class="ln" data-n="432">                let media = MediaList::parse(&amp;mut self.context, input);</span>
+<span class="ln" data-n="433">                let media = Arc::new(self.shared_lock.wrap(media));</span>
+<span class="ln" data-n="434"> </span>
+<span class="ln" data-n="435">                return Ok(AtRulePrelude::Import(url, media, supports, layer));</span>
+<span class="ln" data-n="436">            },</span>
+<span class="ln" data-n="437">            AtRuleType::Namespace =&gt; {</span>
+<span class="ln" data-n="438">                if !self.check_state(State::Namespaces) {</span>
+<span class="ln" data-n="439">                    return Err(ParseError::custom(</span>
+<span class="ln" data-n="440">                        StyleParseErrorKind::UnexpectedNamespaceRule,</span>
+<span class="ln" data-n="441">                    ));</span>
+<span class="ln" data-n="442">                }</span>
+<span class="ln" data-n="443"> </span>
+<span class="ln" data-n="444">                let prefix = input</span>
+<span class="ln" data-n="445">                    .try_parse(|i| i.expect_ident_cloned())</span>
+<span class="ln" data-n="446">                    .map(|s| Prefix::from(s.as_ref()))</span>
+<span class="ln" data-n="447">                    .ok();</span>
+<span class="ln" data-n="448">                let maybe_namespace = match input.expect_url_or_string() {</span>
+<span class="ln" data-n="449">                    Ok(url_or_string) =&gt; url_or_string,</span>
+<span class="ln" data-n="450">                    Err(BasicParseError {</span>
+<span class="ln" data-n="451">                        kind: BasicParseErrorKind::UnexpectedToken,</span>
+<span class="ln" data-n="452">                    }) =&gt; {</span>
+<span class="ln" data-n="453">                        return Err(ParseError::custom(</span>
+<span class="ln" data-n="454">                            StyleParseErrorKind::UnexpectedTokenWithinNamespace,</span>
+<span class="ln" data-n="455">                        ));</span>
+<span class="ln" data-n="456">                    },</span>
+<span class="ln" data-n="457">                    Err(e) =&gt; return Err(e.into()),</span>
+<span class="ln" data-n="458">                };</span>
+<span class="ln" data-n="459">                let url = Namespace::from(maybe_namespace.as_ref());</span>
+<span class="ln" data-n="460">                return Ok(AtRulePrelude::Namespace(prefix, url));</span>
+<span class="ln" data-n="461">            },</span>
+<span class="ln" data-n="462">            AtRuleType::Layer =&gt; {</span>
+<span class="ln" data-n="463">                let state_to_check = if self.state &lt;= State::EarlyLayers {</span>
+<span class="ln" data-n="464">                    // The real state depends on whether there's a block or not.</span>
+<span class="ln" data-n="465">                    // We don't know that yet, but the parse_block check deals</span>
+<span class="ln" data-n="466">                    // with that.</span>
+<span class="ln" data-n="467">                    State::EarlyLayers</span>
+<span class="ln" data-n="468">                } else {</span>
+<span class="ln" data-n="469">                    State::Body</span>
+<span class="ln" data-n="470">                };</span>
+<span class="ln" data-n="471">                if !self.check_state(state_to_check) {</span>
+<span class="ln" data-n="472">                    return Err(ParseError::custom(StyleParseErrorKind::UnspecifiedError));</span>
+<span class="ln" data-n="473">                }</span>
+<span class="ln" data-n="474">            },</span>
+<span class="ln" data-n="475">            _ =&gt; {</span>
+<span class="ln" data-n="476">                // All other rules have blocks, so we do this check early in</span>
+<span class="ln" data-n="477">                // parse_block instead.</span>
+<span class="ln" data-n="478">            },</span>
+<span class="ln" data-n="479">        }</span>
+<span class="ln" data-n="480"> </span>
+<span class="ln" data-n="481">        self.nested().parse_at_rule_prelude(rule_type, input)</span>
+<span class="ln" data-n="482">    }</span>
+<span class="ln" data-n="483"> </span>
+<span class="ln" data-n="484">    #[inline]</span>
+<span class="ln" data-n="485">    fn parse_block(</span>
+<span class="ln" data-n="486">        &amp;mut self,</span>
+<span class="ln" data-n="487">        prelude: AtRulePrelude,</span>
+<span class="ln" data-n="488">        start: &amp;ParserState,</span>
+<span class="ln" data-n="489">        input: &amp;mut Parser&lt;'i&gt;,</span>
+<span class="ln" data-n="490">    ) -&gt; Result&lt;Self::AtRule, ParseError&gt; {</span>
+<span class="ln" data-n="491">        if !self.check_state(State::Body) {</span>
+<span class="ln" data-n="492">            return Err(ParseError::custom(StyleParseErrorKind::UnspecifiedError));</span>
+<span class="ln" data-n="493">        }</span>
+<span class="ln" data-n="494">        AtRuleParser::parse_block(self.nested(), prelude, start, input)?;</span>
+<span class="ln" data-n="495">        self.state = State::Body;</span>
+<span class="ln" data-n="496">        Ok(start.position())</span>
+<span class="ln" data-n="497">    }</span></code></pre>
         </details>
       </article>
     </section>

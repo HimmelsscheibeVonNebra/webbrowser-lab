@@ -990,13 +990,13 @@
         <div class="read-head">
           <span class="read-n">1</span>
           <h3>matches_selector: 매칭의 공개 입구와 세 값의 논리</h3>
-          <a class="read-where" href="#src=stylo/selectors/matching.rs:259" title="소스 뷰어에서 열기"><code>stylo/selectors/matching.rs</code> 259–281 ↗</a>
+          <a class="read-where" href="#src=stylo/selectors/matching.rs:259" title="소스 뷰어에서 열기"><code>stylo/selectors/matching.rs</code> 259–310 ↗</a>
           <span class="read-syms"><a href="#sym=matches_selector"><code>matches_selector</code></a><a href="#sym=matches_selector_kleene"><code>matches_selector_kleene</code></a></span>
         </div>
-        <div class="read-text"><p>공개 함수는 내부 함수 <code>matches_selector_kleene</code> 를 부르고 그 결과를 참·거짓으로 바꾼다. <em>Kleene</em> 이라는 이름은 세 값(참·거짓·모름)의 논리다 — <code>:hover</code> 같은 상태에 의존하는 가상 클래스는 다른 요소의 상태를 바꾸는 도중에는 답을 알 수 없어 <code>Unknown</code> 이 될 수 있다. 장난감은 상태 가상 클래스가 없으니 <code>bool</code> 로 충분하다.</p></div>
+        <div class="read-text"><p>공개 함수는 내부 함수 <code>matches_selector_kleene</code> 를 부르고 그 결과를 참·거짓으로 바꾼다. <em>Kleene</em> 이라는 이름은 세 값(참·거짓·모름)의 논리다 — <code>:has()</code> 처럼 계산이 비싼 가상 클래스는 스타일 무효화(invalidation)의 전후 비교 도중에는 정확히 계산하지 않고 <code>Unknown</code> 이 될 수 있다. 장난감은 <code>:has()</code> 도 전후 비교도 없으니 <code>bool</code> 로 충분하다.</p></div>
         <details class="read-excerpt" open>
-          <summary>원본 발췌 259–281 · 23줄</summary>
-          <pre class="code excerpt" data-src="stylo/selectors/matching.rs" data-from="259" data-to="281"><code><span class="ln" data-n="259">pub fn matches_selector&lt;E&gt;(</span>
+          <summary>원본 발췌 259–310 · 52줄</summary>
+          <pre class="code excerpt" data-src="stylo/selectors/matching.rs" data-from="259" data-to="310"><code><span class="ln" data-n="259">pub fn matches_selector&lt;E&gt;(</span>
 <span class="ln" data-n="260">    selector: &amp;Selector&lt;E::Impl&gt;,</span>
 <span class="ln" data-n="261">    offset: usize,</span>
 <span class="ln" data-n="262">    hashes: Option&lt;&amp;AncestorHashes&gt;,</span>
@@ -1018,20 +1018,49 @@
 <span class="ln" data-n="278">    result.to_bool(true)</span>
 <span class="ln" data-n="279">}</span>
 <span class="ln" data-n="280"> </span>
-<span class="ln" data-n="281">/// Same as matches_selector, but returns the Kleene value as-is.</span></code></pre>
+<span class="ln" data-n="281">/// Same as matches_selector, but returns the Kleene value as-is.</span>
+<span class="ln" data-n="282">#[inline(always)]</span>
+<span class="ln" data-n="283">pub fn matches_selector_kleene&lt;E&gt;(</span>
+<span class="ln" data-n="284">    selector: &amp;Selector&lt;E::Impl&gt;,</span>
+<span class="ln" data-n="285">    offset: usize,</span>
+<span class="ln" data-n="286">    hashes: Option&lt;&amp;AncestorHashes&gt;,</span>
+<span class="ln" data-n="287">    element: E,</span>
+<span class="ln" data-n="288">    context: &amp;mut MatchingContext&lt;E::Impl&gt;,</span>
+<span class="ln" data-n="289">) -&gt; KleeneValue</span>
+<span class="ln" data-n="290">where</span>
+<span class="ln" data-n="291">    E: Element,</span>
+<span class="ln" data-n="292">{</span>
+<span class="ln" data-n="293">    // Use the bloom filter to fast-reject.</span>
+<span class="ln" data-n="294">    if let Some(hashes) = hashes</span>
+<span class="ln" data-n="295">        &amp;&amp; let Some(filter) = context.bloom_filter</span>
+<span class="ln" data-n="296">        &amp;&amp; !selector_may_match(hashes, filter)</span>
+<span class="ln" data-n="297">    {</span>
+<span class="ln" data-n="298">        return KleeneValue::False;</span>
+<span class="ln" data-n="299">    }</span>
+<span class="ln" data-n="300">    matches_complex_selector(</span>
+<span class="ln" data-n="301">        selector.iter_from(offset),</span>
+<span class="ln" data-n="302">        element,</span>
+<span class="ln" data-n="303">        context,</span>
+<span class="ln" data-n="304">        if selector.is_rightmost(offset) {</span>
+<span class="ln" data-n="305">            SubjectOrPseudoElement::Yes</span>
+<span class="ln" data-n="306">        } else {</span>
+<span class="ln" data-n="307">            SubjectOrPseudoElement::No</span>
+<span class="ln" data-n="308">        },</span>
+<span class="ln" data-n="309">    )</span>
+<span class="ln" data-n="310">}</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">2</span>
           <h3>matches_complex_selector_internal: 오른쪽 복합 셀렉터부터</h3>
-          <a class="read-where" href="#src=stylo/selectors/matching.rs:843" title="소스 뷰어에서 열기"><code>stylo/selectors/matching.rs</code> 843–868 ↗</a>
+          <a class="read-where" href="#src=stylo/selectors/matching.rs:843" title="소스 뷰어에서 열기"><code>stylo/selectors/matching.rs</code> 843–991 ↗</a>
           <span class="read-syms"><a href="#sym=matches_complex_selector_internal"><code>matches_complex_selector_internal</code></a><a href="#sym=next_sequence"><code>next_sequence</code></a><a href="#sym=matches_compound_selector"><code>matches_compound_selector</code></a></span>
         </div>
         <div class="read-text"><p>반복자(<code>SelectorIter</code>)에서 맨 오른쪽 복합 셀렉터를 먼저 맞춘다(<code>matches_compound_selector</code>). 결합자가 더 없으면 그 결과가 전체 결과다 — 대부분의 요소는 여기서 끝난다. 결합자가 있으면 <code>next_sequence</code> 로 그것을 꺼내고, 자손 결합자면 조상을 하나씩 올라가며(재귀 호출로) 다음 복합 셀렉터를 찾는다. 반환값 <code>NotMatchedAndRestartFromClosestLaterSibling</code> 은 형제 결합자 최적화를 위한 것이다.</p></div>
         <details class="read-excerpt" open>
-          <summary>원본 발췌 843–868 · 26줄</summary>
-          <pre class="code excerpt" data-src="stylo/selectors/matching.rs" data-from="843" data-to="868"><code><span class="ln" data-n="843">fn matches_complex_selector_internal&lt;E&gt;(</span>
+          <summary>원본 발췌 843–991 · 149줄</summary>
+          <pre class="code excerpt" data-src="stylo/selectors/matching.rs" data-from="843" data-to="991"><code><span class="ln" data-n="843">fn matches_complex_selector_internal&lt;E&gt;(</span>
 <span class="ln" data-n="844">    mut selector_iter: SelectorIter&lt;E::Impl&gt;,</span>
 <span class="ln" data-n="845">    mut element: E,</span>
 <span class="ln" data-n="846">    context: &amp;mut MatchingContext&lt;E::Impl&gt;,</span>
@@ -1056,35 +1085,232 @@
 <span class="ln" data-n="865">                SelectorMatchingResult::NotMatchedAndRestartFromClosestLaterSibling</span>
 <span class="ln" data-n="866">            },</span>
 <span class="ln" data-n="867">        };</span>
-<span class="ln" data-n="868">    };</span></code></pre>
+<span class="ln" data-n="868">    };</span>
+<span class="ln" data-n="869"> </span>
+<span class="ln" data-n="870">    let is_pseudo_combinator = combinator.is_pseudo_element();</span>
+<span class="ln" data-n="871">    if context.featureless() &amp;&amp; !is_pseudo_combinator {</span>
+<span class="ln" data-n="872">        // A featureless element shouldn't match any further combinator.</span>
+<span class="ln" data-n="873">        // TODO(emilio): Maybe we could avoid the compound matching more eagerly.</span>
+<span class="ln" data-n="874">        return SelectorMatchingResult::NotMatchedGlobally;</span>
+<span class="ln" data-n="875">    }</span>
+<span class="ln" data-n="876"> </span>
+<span class="ln" data-n="877">    let is_sibling_combinator = combinator.is_sibling();</span>
+<span class="ln" data-n="878">    if is_sibling_combinator &amp;&amp; context.needs_selector_flags() {</span>
+<span class="ln" data-n="879">        // We need the flags even if we don't match.</span>
+<span class="ln" data-n="880">        element.apply_selector_flags(ElementSelectorFlags::HAS_SLOW_SELECTOR_LATER_SIBLINGS);</span>
+<span class="ln" data-n="881">    }</span>
+<span class="ln" data-n="882"> </span>
+<span class="ln" data-n="883">    if matches_compound_selector == KleeneValue::False {</span>
+<span class="ln" data-n="884">        // We don't short circuit unknown here, since the rest of the selector</span>
+<span class="ln" data-n="885">        // to the left of this compound may still return false.</span>
+<span class="ln" data-n="886">        return SelectorMatchingResult::NotMatchedAndRestartFromClosestLaterSibling;</span>
+<span class="ln" data-n="887">    }</span>
+<span class="ln" data-n="888"> </span>
+<span class="ln" data-n="889">    if !is_pseudo_combinator {</span>
+<span class="ln" data-n="890">        rightmost = SubjectOrPseudoElement::No;</span>
+<span class="ln" data-n="891">    }</span>
+<span class="ln" data-n="892"> </span>
+<span class="ln" data-n="893">    // Stop matching :visited as soon as we find a link, or a combinator for</span>
+<span class="ln" data-n="894">    // something that isn't an ancestor.</span>
+<span class="ln" data-n="895">    let mut visited_handling = if is_sibling_combinator {</span>
+<span class="ln" data-n="896">        VisitedHandlingMode::AllLinksUnvisited</span>
+<span class="ln" data-n="897">    } else {</span>
+<span class="ln" data-n="898">        context.visited_handling()</span>
+<span class="ln" data-n="899">    };</span>
+<span class="ln" data-n="900"> </span>
+<span class="ln" data-n="901">    let candidate_not_found = if is_sibling_combinator {</span>
+<span class="ln" data-n="902">        SelectorMatchingResult::NotMatchedAndRestartFromClosestDescendant</span>
+<span class="ln" data-n="903">    } else {</span>
+<span class="ln" data-n="904">        SelectorMatchingResult::NotMatchedGlobally</span>
+<span class="ln" data-n="905">    };</span>
+<span class="ln" data-n="906"> </span>
+<span class="ln" data-n="907">    loop {</span>
+<span class="ln" data-n="908">        if element.is_link() {</span>
+<span class="ln" data-n="909">            visited_handling = VisitedHandlingMode::AllLinksUnvisited;</span>
+<span class="ln" data-n="910">        }</span>
+<span class="ln" data-n="911"> </span>
+<span class="ln" data-n="912">        let NextElement {</span>
+<span class="ln" data-n="913">            next_element,</span>
+<span class="ln" data-n="914">            featureless,</span>
+<span class="ln" data-n="915">        } = next_element_for_combinator(element, combinator, context);</span>
+<span class="ln" data-n="916">        element = match next_element {</span>
+<span class="ln" data-n="917">            None =&gt; return candidate_not_found,</span>
+<span class="ln" data-n="918">            Some(e) =&gt; e,</span>
+<span class="ln" data-n="919">        };</span>
+<span class="ln" data-n="920"> </span>
+<span class="ln" data-n="921">        let result = context.with_visited_handling_mode(visited_handling, |context| {</span>
+<span class="ln" data-n="922">            context.with_featureless(featureless, |context| {</span>
+<span class="ln" data-n="923">                matches_complex_selector_internal(</span>
+<span class="ln" data-n="924">                    selector_iter.clone(),</span>
+<span class="ln" data-n="925">                    element,</span>
+<span class="ln" data-n="926">                    context,</span>
+<span class="ln" data-n="927">                    rightmost,</span>
+<span class="ln" data-n="928">                )</span>
+<span class="ln" data-n="929">            })</span>
+<span class="ln" data-n="930">        });</span>
+<span class="ln" data-n="931"> </span>
+<span class="ln" data-n="932">        // Return the status immediately if it is one of the global states.</span>
+<span class="ln" data-n="933">        match result {</span>
+<span class="ln" data-n="934">            SelectorMatchingResult::Matched =&gt; {</span>
+<span class="ln" data-n="935">                debug_assert!(</span>
+<span class="ln" data-n="936">                    matches_compound_selector.to_bool(true),</span>
+<span class="ln" data-n="937">                    &quot;Compound didn't match?&quot;</span>
+<span class="ln" data-n="938">                );</span>
+<span class="ln" data-n="939">                if !matches_compound_selector.to_bool(false) {</span>
+<span class="ln" data-n="940">                    return SelectorMatchingResult::Unknown;</span>
+<span class="ln" data-n="941">                }</span>
+<span class="ln" data-n="942">                return result;</span>
+<span class="ln" data-n="943">            },</span>
+<span class="ln" data-n="944">            SelectorMatchingResult::Unknown | SelectorMatchingResult::NotMatchedGlobally =&gt; {</span>
+<span class="ln" data-n="945">                return result;</span>
+<span class="ln" data-n="946">            },</span>
+<span class="ln" data-n="947">            _ =&gt; {},</span>
+<span class="ln" data-n="948">        }</span>
+<span class="ln" data-n="949"> </span>
+<span class="ln" data-n="950">        match combinator {</span>
+<span class="ln" data-n="951">            Combinator::Descendant =&gt; {</span>
+<span class="ln" data-n="952">                // The Descendant combinator and the status is</span>
+<span class="ln" data-n="953">                // NotMatchedAndRestartFromClosestLaterSibling or</span>
+<span class="ln" data-n="954">                // NotMatchedAndRestartFromClosestDescendant, or the LaterSibling combinator and</span>
+<span class="ln" data-n="955">                // the status is NotMatchedAndRestartFromClosestDescendant, we can continue to</span>
+<span class="ln" data-n="956">                // matching on the next candidate element.</span>
+<span class="ln" data-n="957">            },</span>
+<span class="ln" data-n="958">            Combinator::Child =&gt; {</span>
+<span class="ln" data-n="959">                // Upgrade the failure status to NotMatchedAndRestartFromClosestDescendant.</span>
+<span class="ln" data-n="960">                return SelectorMatchingResult::NotMatchedAndRestartFromClosestDescendant;</span>
+<span class="ln" data-n="961">            },</span>
+<span class="ln" data-n="962">            Combinator::LaterSibling =&gt; {</span>
+<span class="ln" data-n="963">                // If the failure status is NotMatchedAndRestartFromClosestDescendant and combinator is</span>
+<span class="ln" data-n="964">                // LaterSibling, give up this LaterSibling matching and restart from the closest</span>
+<span class="ln" data-n="965">                // descendant combinator.</span>
+<span class="ln" data-n="966">                if matches!(</span>
+<span class="ln" data-n="967">                    result,</span>
+<span class="ln" data-n="968">                    SelectorMatchingResult::NotMatchedAndRestartFromClosestDescendant</span>
+<span class="ln" data-n="969">                ) {</span>
+<span class="ln" data-n="970">                    return result;</span>
+<span class="ln" data-n="971">                }</span>
+<span class="ln" data-n="972">            },</span>
+<span class="ln" data-n="973">            Combinator::NextSibling</span>
+<span class="ln" data-n="974">            | Combinator::PseudoElement</span>
+<span class="ln" data-n="975">            | Combinator::Part</span>
+<span class="ln" data-n="976">            | Combinator::SlotAssignment =&gt; {</span>
+<span class="ln" data-n="977">                // NOTE(emilio): Conceptually, PseudoElement / Part / SlotAssignment should return</span>
+<span class="ln" data-n="978">                // `candidate_not_found`, but it doesn't matter in practice since they don't have</span>
+<span class="ln" data-n="979">                // sibling / descendant combinators to the right of them. This hopefully saves one</span>
+<span class="ln" data-n="980">                // branch.</span>
+<span class="ln" data-n="981">                return result;</span>
+<span class="ln" data-n="982">            },</span>
+<span class="ln" data-n="983">        }</span>
+<span class="ln" data-n="984"> </span>
+<span class="ln" data-n="985">        if featureless {</span>
+<span class="ln" data-n="986">            // A featureless element didn't match the selector, we can stop matching now rather</span>
+<span class="ln" data-n="987">            // than looking at following elements for our combinator.</span>
+<span class="ln" data-n="988">            return candidate_not_found;</span>
+<span class="ln" data-n="989">        }</span>
+<span class="ln" data-n="990">    }</span>
+<span class="ln" data-n="991">}</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">3</span>
           <h3>SelectorIter::next_sequence: 결합자를 하나씩 내어 주기</h3>
-          <a class="read-where" href="#src=stylo/selectors/parser.rs:1502" title="소스 뷰어에서 열기"><code>stylo/selectors/parser.rs</code> 1502–1504 ↗</a>
+          <a class="read-where" href="#src=stylo/selectors/parser.rs:1492" title="소스 뷰어에서 열기"><code>stylo/selectors/parser.rs</code> 1492–1568 ↗</a>
           <span class="read-syms"><a href="#sym=next_sequence"><code>next_sequence</code></a></span>
         </div>
         <div class="read-text"><p>Stylo 의 셀렉터는 복합 셀렉터와 결합자가 한 줄로 이어진 평평한 목록이라, 반복자는 단순 선택자를 다 소비한 뒤에야 결합자를 내어 준다(<code>next_combinator.take()</code>). 장난감은 결합자를 아예 따로 마련한 벡터에 두어 이런 상태 기계가 필요 없게 했다 — 데이터 모양이 코드 모양을 정하는 예다.</p></div>
         <details class="read-excerpt">
-          <summary>원본 발췌 1502–1504 · 3줄</summary>
-          <pre class="code excerpt" data-src="stylo/selectors/parser.rs" data-from="1502" data-to="1504"><code><span class="ln" data-n="1502">    pub fn next_sequence(&amp;mut self) -&gt; Option&lt;Combinator&gt; {</span>
+          <summary>원본 발췌 1492–1568 · 77줄</summary>
+          <pre class="code excerpt" data-src="stylo/selectors/parser.rs" data-from="1492" data-to="1568"><code><span class="ln" data-n="1492">#[derive(Clone)]</span>
+<span class="ln" data-n="1493">pub struct SelectorIter&lt;'a, Impl: 'a + SelectorImpl&gt; {</span>
+<span class="ln" data-n="1494">    iter: slice::Iter&lt;'a, Component&lt;Impl&gt;&gt;,</span>
+<span class="ln" data-n="1495">    next_combinator: Option&lt;Combinator&gt;,</span>
+<span class="ln" data-n="1496">}</span>
+<span class="ln" data-n="1497"> </span>
+<span class="ln" data-n="1498">impl&lt;'a, Impl: 'a + SelectorImpl&gt; SelectorIter&lt;'a, Impl&gt; {</span>
+<span class="ln" data-n="1499">    /// Prepares this iterator to point to the next sequence to the left,</span>
+<span class="ln" data-n="1500">    /// returning the combinator if the sequence was found.</span>
+<span class="ln" data-n="1501">    #[inline]</span>
+<span class="ln" data-n="1502">    pub fn next_sequence(&amp;mut self) -&gt; Option&lt;Combinator&gt; {</span>
 <span class="ln" data-n="1503">        self.next_combinator.take()</span>
-<span class="ln" data-n="1504">    }</span></code></pre>
+<span class="ln" data-n="1504">    }</span>
+<span class="ln" data-n="1505"> </span>
+<span class="ln" data-n="1506">    /// Skips a sequence of simple selectors and all subsequent sequences until</span>
+<span class="ln" data-n="1507">    /// a non-pseudo-element ancestor combinator is reached.</span>
+<span class="ln" data-n="1508">    fn skip_until_ancestor(&amp;mut self) {</span>
+<span class="ln" data-n="1509">        loop {</span>
+<span class="ln" data-n="1510">            while self.next().is_some() {}</span>
+<span class="ln" data-n="1511">            if self.next_sequence().is_none_or(|c| c.is_ancestor()) {</span>
+<span class="ln" data-n="1512">                break;</span>
+<span class="ln" data-n="1513">            }</span>
+<span class="ln" data-n="1514">        }</span>
+<span class="ln" data-n="1515">    }</span>
+<span class="ln" data-n="1516"> </span>
+<span class="ln" data-n="1517">    #[inline]</span>
+<span class="ln" data-n="1518">    pub(crate) fn matches_for_stateless_pseudo_element(&amp;mut self) -&gt; bool {</span>
+<span class="ln" data-n="1519">        let first = match self.next() {</span>
+<span class="ln" data-n="1520">            Some(c) =&gt; c,</span>
+<span class="ln" data-n="1521">            // Note that this is the common path that we keep inline: the</span>
+<span class="ln" data-n="1522">            // pseudo-element not having anything to its right.</span>
+<span class="ln" data-n="1523">            None =&gt; return true,</span>
+<span class="ln" data-n="1524">        };</span>
+<span class="ln" data-n="1525">        self.matches_for_stateless_pseudo_element_internal(first)</span>
+<span class="ln" data-n="1526">    }</span>
+<span class="ln" data-n="1527"> </span>
+<span class="ln" data-n="1528">    #[inline(never)]</span>
+<span class="ln" data-n="1529">    fn matches_for_stateless_pseudo_element_internal(&amp;mut self, first: &amp;Component&lt;Impl&gt;) -&gt; bool {</span>
+<span class="ln" data-n="1530">        if !first.matches_for_stateless_pseudo_element() {</span>
+<span class="ln" data-n="1531">            return false;</span>
+<span class="ln" data-n="1532">        }</span>
+<span class="ln" data-n="1533">        for component in self {</span>
+<span class="ln" data-n="1534">            // The only other parser-allowed Components in this sequence are</span>
+<span class="ln" data-n="1535">            // state pseudo-classes, or one of the other things that can contain</span>
+<span class="ln" data-n="1536">            // them.</span>
+<span class="ln" data-n="1537">            if !component.matches_for_stateless_pseudo_element() {</span>
+<span class="ln" data-n="1538">                return false;</span>
+<span class="ln" data-n="1539">            }</span>
+<span class="ln" data-n="1540">        }</span>
+<span class="ln" data-n="1541">        true</span>
+<span class="ln" data-n="1542">    }</span>
+<span class="ln" data-n="1543"> </span>
+<span class="ln" data-n="1544">    /// Returns remaining count of the simple selectors and combinators in the Selector.</span>
+<span class="ln" data-n="1545">    #[inline]</span>
+<span class="ln" data-n="1546">    pub fn selector_length(&amp;self) -&gt; usize {</span>
+<span class="ln" data-n="1547">        self.iter.len()</span>
+<span class="ln" data-n="1548">    }</span>
+<span class="ln" data-n="1549">}</span>
+<span class="ln" data-n="1550"> </span>
+<span class="ln" data-n="1551">impl&lt;'a, Impl: SelectorImpl&gt; Iterator for SelectorIter&lt;'a, Impl&gt; {</span>
+<span class="ln" data-n="1552">    type Item = &amp;'a Component&lt;Impl&gt;;</span>
+<span class="ln" data-n="1553"> </span>
+<span class="ln" data-n="1554">    #[inline]</span>
+<span class="ln" data-n="1555">    fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt; {</span>
+<span class="ln" data-n="1556">        debug_assert!(</span>
+<span class="ln" data-n="1557">            self.next_combinator.is_none(),</span>
+<span class="ln" data-n="1558">            &quot;You should call next_sequence!&quot;</span>
+<span class="ln" data-n="1559">        );</span>
+<span class="ln" data-n="1560">        match *self.iter.next()? {</span>
+<span class="ln" data-n="1561">            Component::Combinator(c) =&gt; {</span>
+<span class="ln" data-n="1562">                self.next_combinator = Some(c);</span>
+<span class="ln" data-n="1563">                None</span>
+<span class="ln" data-n="1564">            },</span>
+<span class="ln" data-n="1565">            ref x =&gt; Some(x),</span>
+<span class="ln" data-n="1566">        }</span>
+<span class="ln" data-n="1567">    }</span>
+<span class="ln" data-n="1568">}</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">4</span>
           <h3>push_applicable_declarations: 요소에 맞는 선언을 규칙 순서로 모은다</h3>
-          <a class="read-where" href="#src=stylo/style/stylist.rs:1744" title="소스 뷰어에서 열기"><code>stylo/style/stylist.rs</code> 1744–1760 ↗</a>
-          <span class="read-syms"><a href="#sym=push_applicable_declarations"><code>push_applicable_declarations</code></a></span>
+          <a class="read-where" href="#src=stylo/style/stylist.rs:1744" title="소스 뷰어에서 열기"><code>stylo/style/stylist.rs</code> 1744–1782 ↗</a>
+          <span class="read-syms"><a href="#sym=push_applicable_declarations"><code>push_applicable_declarations</code></a><a href="#sym=RuleCollector"><code>RuleCollector</code></a></span>
         </div>
-        <div class="read-text"><p>Stylist 의 이 메서드가 요소 하나에 대해 매칭을 돈다. 규칙은 미리 해시 목록(<code>SelectorMap</code>)에 나뉘어 있고, 후보를 거른 뒤 <code>matches_selector</code> 로 확정하여 이긴 규칙의 선언을 <em>캐스케이드 순서대로</em> 쌓는다. 스타일시트 원천·중요도·명시성·소스 순서가 여기서 이미 순서로 굳어진다. 장난감의 <code>style_document</code> 안의 <code>for … in rules</code> 반복이 같은 일을 하는 가장 단순한 형태다.</p></div>
+        <div class="read-text"><p>Stylist 의 이 메서드가 요소 하나에 대해 매칭을 돈다. 규칙은 미리 해시 목록(<code>SelectorMap</code>)에 나뉘어 있고, 후보를 거른 뒤 <code>matches_selector</code> 로 확정하여 이긴 규칙의 선언을 <em>캐스케이드 순서대로</em> 쌓는다. 스타일시트 원천·명시성·소스 순서가 여기서 이미 순서로 굳어진다(중요도는 규칙 트리에 넣을 때 가린다). 장난감의 <code>style_document</code> 가 부르는 <code>visit</code> 안의 <code>for … in rules</code> 반복이 같은 일을 하는 가장 단순한 형태다.</p></div>
         <details class="read-excerpt">
-          <summary>원본 발췌 1744–1760 · 17줄</summary>
-          <pre class="code excerpt" data-src="stylo/style/stylist.rs" data-from="1744" data-to="1760"><code><span class="ln" data-n="1744">    pub fn push_applicable_declarations&lt;'a, E&gt;(</span>
+          <summary>원본 발췌 1744–1782 · 39줄</summary>
+          <pre class="code excerpt" data-src="stylo/style/stylist.rs" data-from="1744" data-to="1782"><code><span class="ln" data-n="1744">    pub fn push_applicable_declarations&lt;'a, E&gt;(</span>
 <span class="ln" data-n="1745">        &amp;'a self,</span>
 <span class="ln" data-n="1746">        element: E,</span>
 <span class="ln" data-n="1747">        pseudo_element: Option&lt;&amp;PseudoElement&gt;,</span>
@@ -1100,20 +1326,42 @@
 <span class="ln" data-n="1757">        let mut cur = element;</span>
 <span class="ln" data-n="1758">        let mut pseudos = SmallVec::&lt;[_; 2]&gt;::new();</span>
 <span class="ln" data-n="1759">        if let Some(pseudo) = pseudo_element {</span>
-<span class="ln" data-n="1760">            pseudos.push(pseudo.clone());</span></code></pre>
+<span class="ln" data-n="1760">            pseudos.push(pseudo.clone());</span>
+<span class="ln" data-n="1761">        }</span>
+<span class="ln" data-n="1762">        while let Some(p) = cur.implemented_pseudo_element() {</span>
+<span class="ln" data-n="1763">            pseudos.push(p);</span>
+<span class="ln" data-n="1764">            let Some(parent_pseudo) = cur.pseudo_element_originating_element() else {</span>
+<span class="ln" data-n="1765">                break;</span>
+<span class="ln" data-n="1766">            };</span>
+<span class="ln" data-n="1767">            cur = parent_pseudo;</span>
+<span class="ln" data-n="1768">        }</span>
+<span class="ln" data-n="1769">        RuleCollector::new(</span>
+<span class="ln" data-n="1770">            self,</span>
+<span class="ln" data-n="1771">            element,</span>
+<span class="ln" data-n="1772">            cur,</span>
+<span class="ln" data-n="1773">            &amp;pseudos,</span>
+<span class="ln" data-n="1774">            style_attribute,</span>
+<span class="ln" data-n="1775">            smil_override,</span>
+<span class="ln" data-n="1776">            animation_declarations,</span>
+<span class="ln" data-n="1777">            rule_inclusion,</span>
+<span class="ln" data-n="1778">            applicable_declarations,</span>
+<span class="ln" data-n="1779">            context,</span>
+<span class="ln" data-n="1780">        )</span>
+<span class="ln" data-n="1781">        .collect_all();</span>
+<span class="ln" data-n="1782">    }</span></code></pre>
         </details>
       </article>
       <article class="read">
         <div class="read-head">
           <span class="read-n">5</span>
           <h3>cascade: 규칙 노드에서 계산된 스타일 하나로</h3>
-          <a class="read-where" href="#src=stylo/style/properties/cascade.rs:81" title="소스 뷰어에서 열기"><code>stylo/style/properties/cascade.rs</code> 81–108 ↗</a>
-          <span class="read-syms"><a href="#sym=cascade"><code>cascade</code></a><a href="#sym=cascade_rules"><code>cascade_rules</code></a><a href="#sym=apply_declarations"><code>apply_declarations</code></a></span>
+          <a class="read-where" href="#src=stylo/style/properties/cascade.rs:81" title="소스 뷰어에서 열기"><code>stylo/style/properties/cascade.rs</code> 81–118 ↗</a>
+          <span class="read-syms"><a href="#sym=cascade"><code>cascade</code></a><a href="#sym=cascade_rules"><code>cascade_rules</code></a><a href="#sym=StrongRuleNode"><code>StrongRuleNode</code></a><a href="#sym=RuleCache"><code>RuleCache</code></a></span>
         </div>
         <div class="read-text"><p>입력을 보면 이 함수가 무엇을 조합하는지 알 수 있다: 규칙 트리의 한 노드(<code>StrongRuleNode</code>), 부모의 계산된 스타일, 그리고 캐시(<code>RuleCache</code>). 즉 계산된 스타일은 (맞은 규칙 목록, 부모 스타일)의 함수고, 그래서 같은 규칙 목록을 가진 요소끼리 결과를 공유할 수 있다. 본문은 <code>cascade_rules</code> 와 <code>apply_declarations</code> 의 두 단계다(슬라이드 17장).</p></div>
         <details class="read-excerpt" open>
-          <summary>원본 발췌 81–108 · 28줄</summary>
-          <pre class="code excerpt" data-src="stylo/style/properties/cascade.rs" data-from="81" data-to="108"><code><span class="ln" data-n="81">pub fn cascade&lt;E&gt;(</span>
+          <summary>원본 발췌 81–118 · 38줄</summary>
+          <pre class="code excerpt" data-src="stylo/style/properties/cascade.rs" data-from="81" data-to="118"><code><span class="ln" data-n="81">pub fn cascade&lt;E&gt;(</span>
 <span class="ln" data-n="82">    stylist: &amp;Stylist,</span>
 <span class="ln" data-n="83">    pseudo: Option&lt;&amp;PseudoElement&gt;,</span>
 <span class="ln" data-n="84">    rule_node: &amp;StrongRuleNode,</span>
@@ -1140,7 +1388,17 @@
 <span class="ln" data-n="105">        guards,</span>
 <span class="ln" data-n="106">        parent_style,</span>
 <span class="ln" data-n="107">        layout_parent_style,</span>
-<span class="ln" data-n="108">        first_line_reparenting,</span></code></pre>
+<span class="ln" data-n="108">        first_line_reparenting,</span>
+<span class="ln" data-n="109">        try_tactic,</span>
+<span class="ln" data-n="110">        CascadeMode::Unvisited { visited_rules },</span>
+<span class="ln" data-n="111">        cascade_input_flags,</span>
+<span class="ln" data-n="112">        included_cascade_flags,</span>
+<span class="ln" data-n="113">        rule_cache,</span>
+<span class="ln" data-n="114">        rule_cache_conditions,</span>
+<span class="ln" data-n="115">        element,</span>
+<span class="ln" data-n="116">        tree_counting_caches,</span>
+<span class="ln" data-n="117">    )</span>
+<span class="ln" data-n="118">}</span></code></pre>
         </details>
       </article>
     </section>
